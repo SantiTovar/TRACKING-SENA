@@ -1,0 +1,74 @@
+TRACKING SENA/
+│
+├── backend/
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── main.py                   # Punto de entrada FastAPI + archivos estáticos + manejo global de errores
+│   │   ├── config.py                 # Configuración (DB, CORS, estados logísticos)
+│   │   ├── database.py               # Engine y sesión SQLAlchemy
+│   │   ├── migrate.py                # Migraciones ligeras de columnas (dev)
+│   │   ├── seed.py                   # Datos semilla de tiendas/proveedores
+│   │   │
+│   │   ├── models/                   # CAPA MODELO (ORM)
+│   │   │   ├── __init__.py
+│   │   │   ├── tienda.py
+│   │   │   ├── proveedor.py
+│   │   │   ├── agrupacion.py
+│   │   │   ├── config_transito.py
+│   │   │   ├── orden_compra.py
+│   │   │   └── historial_tracking.py
+│   │   │
+│   │   ├── schemas/                  # DTOs / validación Pydantic
+│   │   │   ├── __init__.py
+│   │   │   ├── tracking.py
+│   │   │   └── dashboard.py
+│   │   │
+│   │   ├── services/                 # CAPA LÓGICA DE NEGOCIO
+│   │   │   ├── __init__.py
+│   │   │   ├── tracking_service.py
+│   │   │   ├── catalogo_service.py
+│   │   │   ├── agrupacion_service.py
+│   │   │   ├── transito_service.py
+│   │   │   ├── dashboard_service.py
+│   │   │   └── excel_import_service.py
+│   │   │
+│   │   └── routes/                   # CAPA CONTROLADOR (API REST)
+│   │       ├── __init__.py
+│   │       ├── orden_routes.py
+│   │       ├── catalogo_routes.py
+│   │       └── dashboard_routes.py
+│   │
+│   ├── tests/
+│   │   └── test_tracking.py          # Pruebas unitarias (estados, catálogos, dashboard, Excel)
+│   └── pytest.ini
+│
+├── database/
+│   └── init.sql                      # Script DDL PostgreSQL de referencia (ver nota en README)
+│
+├── frontend/                         # CAPA VISTA (HTML puro + Bootstrap 5)
+│   ├── index.html                    # Página de inicio / navegación
+│   ├── admin.html                    # Panel administrador (OC, catálogos, tránsito, escaneo)
+│   ├── dashboard.html                # Cuadro general (KPIs, gráficos, agrupaciones, carga Excel)
+│   ├── tracking.html                 # Línea de tiempo de seguimiento público
+│   ├── css/
+│   │   ├── styles.css
+│   │   └── dashboard-dark.css
+│   └── js/
+│       ├── api.js                    # Cliente HTTP compartido + helper escapeHtml
+│       ├── admin.js
+│       ├── dashboard.js
+│       ├── tracking.js
+│       └── chart.umd.min.js          # Chart.js vendorizado localmente
+│
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── README.md
+├── INSTRUCCIONES_EJECUCION.md
+├── REVISION_ARQUITECTURA_EXPOSICION_SENA.md   # Auditoría técnica y checklist de preparación
+├── modelo_relacional_sena.md / .pdf           # Evidencia GA6-AA1-EV01
+├── creacion_modelo_relacional_sena.md         # Evidencia de diseño DBML/DDL
+└── EVIDENCIA_GA6_AA2_EV02.md / .pdf           # Evidencia de estructura de BD y restricciones
+
+Nota: frontend/mockup_inicio_mobile.html y mockup_tracking_mobile.html son mockups
+estáticos de referencia visual, no están enlazados desde la navegación de la app.

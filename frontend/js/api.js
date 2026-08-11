@@ -1,0 +1,90 @@
+/**
+ * Escapa texto antes de insertarlo con innerHTML, para evitar XSS
+ * almacenado con datos que vienen de la base de datos (nombres, observaciones, etc.).
+ */
+function escapeHtml(value) {
+    if (value === null || value === undefined) return "";
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+/**
+ * Cliente HTTP compartido para consumir la API REST.
+ */
+const API = {
+    baseUrl: window.location.origin,
+
+    async request(path, options = {}) {
+        const url = `${this.baseUrl}${path}`;
+        const config = {
+            headers: { "Content-Type": "application/json", ...options.headers },
+            ...options,
+        };
+
+        const response = await fetch(url, config);
+        let data = null;
+
+        try {
+            data = await response.json();
+        } catch {
+            data = null;
+        }
+
+        if (!response.ok) {
+            const message = data?.detail || `Error ${response.status}`;
+            throw new Error(typeof message === "string" ? message : JSON.stringify(message));
+        }
+
+        return data;
+    },
+
+    get(path) {
+        return this.request(path);
+    },
+
+    post(path, body) {
+        return this.request(path, { method: "POST", body: JSON.stringify(body) });
+    },
+
+    patch(path, body) {
+        return this.request(path, { method: "PATCH", body: JSON.stringify(body) });
+    },
+
+    // Catálogos
+    getTiendas: (q) => API.get(`/api/catalogos/tiendas${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+    crearTienda: (payload) => API.post("/api/catalogos/tiendas", payload),
+    getProveedores: (q) => API.get(`/api/catalogos/proveedores${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+    crearProveedor: (payload) => API.post("/api/catalogos/proveedores", payload),
+    getConfigTransito: () => API.get("/api/catalogos/config-transito"),
+    actualizarConfigTransito: (items) => API.patch("/api/catalogos/config-transito", items),
+    getEstados: () => API.get("/api/ordenes/estados"),
+
+    // Órdenes
+    getOrdenes: () => API.get("/api/ordenes"),
+    crearOrden: (payload) => API.post("/api/ordenes", payload),
+    avanzarEstado: (ordenId, payload) =>
+        API.patch(`/api/ordenes/${ordenId}/avanzar`, payload),
+    registrarEscaneo: (payload) => API.post("/api/ordenes/escaneo", payload),
+    getTimeline: (numeroOc) =>
+        API.get(`/api/ordenes/numero/${encodeURIComponent(numeroOc)}/timeline`),
+
+    // Dashboard
+    getDashboard: () => API.get("/api/dashboard/resumen"),
+    getAgrupaciones: () => API.get("/api/dashboard/agrupaciones"),
+    crearAgrupacion: (payload) => API.post("/api/dashboard/agrupaciones", payload),
+    cargarExcel: async (file) => {
+        const formData = new FormData();
+        formData.append("archivo", file);
+        const response = await fetch(`${API.baseUrl}/api/dashboard/carga-excel`, {
+            method: "POST",
+            body: formData,
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Error al importar");
+        return data;
+    },
+};

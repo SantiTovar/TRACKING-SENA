@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking Logistico — Inicio</title>
+    <meta name="description" content="Trazabilidad completa de órdenes de compra desde el proveedor hasta la tienda.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     # 2. NAVBAR — Barra de navegación superior
+     ═══════════════════════════════════════ -->
+    <nav class="navbar navbar-expand-lg navbar-light app-navbar">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-geo-alt-fill me-2" style="color:var(--brand-accent)"></i>Tracking<strong>Logistico</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="bi bi-grid me-1"></i> Cuadro General
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin.html">
+                            <i class="bi bi-speedometer2 me-1"></i> Admin
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="tracking.html">
+                            <i class="bi bi-signpost-split me-1"></i> Tracking
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+<!-- ═══════════════════════════════════════
+     # 3. CABECERA — Título principal
+     ═══════════════════════════════════════ -->
+    <header class="page-header container mt-4">
+        <div class="page-eyebrow">Trazabilidad Logística</div>
+        <h1 class="page-title">Seguimiento de Órdenes de Compra</h1>
+    </header>
+
+    <main class="container py-2">
+        <div class="row g-4">
+            <div class="col-md-7">
+                <a href="dashboard.html" class="landing-card">
+                    <div class="card-panel">
+                        <div class="landing-icon tracking">
+                            <i class="bi bi-grid"></i>
+                        </div>
+                        <h3>Cuadro General</h3>
+                        <p class="text-secondary mb-0">
+                            Consola de control operativa para gestionar agrupaciones de carga, 
+                            analizar tiempos de entrega por proveedores, ciudades de destino y 
+                            realizar la importación masiva de datos desde planillas Excel.
+                        </p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-5">
+                <a href="tracking.html" class="landing-card">
+                    <div class="card-panel">
+                        <div class="landing-icon tracking">
+                            <i class="bi bi-signpost-split"></i>
+                        </div>
+                        <h3>Consultar Tracking</h3>
+                        <p class="text-secondary mb-0">
+                            Ingrese el número de orden de compra (OC) para visualizar 
+                            la línea de tiempo de entrega en tiempo real y el historial de hitos.
+                        </p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Flujo Logístico Hitos -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card-panel">
+                    <div class="panel-title">
+                        <i class="bi bi-diagram-3"></i> Flujo Logístico (6 Hitos)
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="summary-item">
+                                <i class="bi bi-file-earmark-plus d-block fs-4 text-primary mb-2"></i>
+                                <small class="d-block text-secondary">Hito 1</small>
+                                <span class="d-block font-semibold">Creación OC</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="summary-item">
+                                <i class="bi bi-box-seam d-block fs-4 text-primary mb-2"></i>
+                                <small class="d-block text-secondary">Hito 2</small>
+                                <span class="d-block font-semibold">CEDI Origen</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="summary-item">
+                                <i class="bi bi-airplane d-block fs-4 text-primary mb-2"></i>
+                                <small class="d-block text-secondary">Hito 3</small>
+                                <span class="d-block font-semibold">Internacional</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="summary-item">
+                                <i class="bi bi-truck d-block fs-4 text-primary mb-2"></i>
+                                <small class="d-block text-secondary">Hito 4</small>
+                                <span class="d-block font-semibold">CEDI Nacional</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="summary-item">
+                                <i class="bi bi-building-gear d-block fs-4 text-primary mb-2"></i>
+                                <small class="d-block text-secondary">Hito 5</small>
+                                <span class="d-block font-semibold">Procesamiento</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="summary-item">
+                                <i class="bi bi-shop d-block fs-4 text-primary mb-2"></i>
+                                <small class="d-block text-secondary">Hito 6</small>
+                                <span class="d-block font-semibold">Tienda Física</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="app-footer mt-5">
+        <div class="container">
+            Tracking Logístico OC Empresariales &mdash; SENA ADSO
+        </div>
+    </footer>
+</body>
+</html>

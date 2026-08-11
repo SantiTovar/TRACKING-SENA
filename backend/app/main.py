@@ -1,0 +1,91 @@
+"""Punto de entrada FastAPI - Tracking Logístico OC."""
+
+import logging
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from app import database
+from app.config import settings
+from app.database import Base
+from app.models import (  # noqa: F401 — registra modelos ORM
+    Agrupacion,
+    ConfigTransito,
+    HistorialTracking,
+    OrdenCompra,
+    Proveedor,
+    Tienda,
+)
+from app.migrate import run_migrations
+from app.routes import catalogo_router, dashboard_router, orden_router
+from app.seed import seed_catalogos
+from app.services.transito_service import seed_config_transito
+
+logging.basicConfig(
+    level=logging.DEBUG if settings.debug else logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger("tracking_sena")
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+FRONTEND_DIR = BASE_DIR / "frontend"
+
+app = FastAPI(
+    title="Tracking Logístico OC Empresariales",
+    description=(
+        "API REST para trazabilidad de órdenes de compra "
+        "desde proveedor hasta tienda física."
+    ),
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(orden_router)
+app.include_router(catalogo_router)
+app.include_router(dashboard_router)
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    """Evita filtrar tracebacks internos; deja registro en el log del servidor."""
+    logger.exception("Error no controlado en %s %s", request.method, request.url.path)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Error interno del servidor."},
+    )
+
+
+@app.on_event("startup")
+def on_startup():
+    """Crea tablas, migra columnas y carga datos semilla."""
+    Base.metadata.create_all(bind=database.engine)
+    run_migrations()
+    db = database.SessionLocal()
+    try:
+        seed_catalogos(db)
+        seed_config_transito(db)
+    finally:
+        db.close()
+
+
+@app.get("/api/health")
+def health_check():
+    return {
+        "status": "ok",
+        "service": "tracking-logistico-oc",
+        "database": settings.database_url.split("://")[0],
+    }
+
+
+if FRONTEND_DIR.exists():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

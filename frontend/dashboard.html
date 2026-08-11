@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<!-- # 1. HEAD -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuadro General — Tracking Logistico</title>
+    <meta name="description" content="Resumen operativo de órdenes de compra, agrupaciones y métricas logísticas.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/dashboard-dark.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- # 2. NAVBAR -->
+<nav class="dash-nav">
+    <a href="index.html" class="dash-nav-brand">Tracking<span>Logistico</span></a>
+    <ul class="dash-nav-links">
+        <li><a href="dashboard.html" class="active">Cuadro General</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="tracking.html">Tracking</a></li>
+    </ul>
+</nav>
+
+<main class="dash-main">
+
+    <!-- # 3. ALERTA DEL SISTEMA -->
+    <div id="alert-container"></div>
+
+    <!-- # 4. ENCABEZADO DE PÁGINA -->
+    <header class="page-header">
+        <div class="page-eyebrow">Sistema de seguimiento logístico</div>
+        <div class="page-title">Cuadro General</div>
+    </header>
+
+    <!-- # 5. ÁREA KPI         -->
+    <div class="kpi-area" id="kpi-cards">
+
+        <!-- Zona 1: número principal -->
+        <div class="kpi-hero">
+            <div class="kpi-hero-number" id="kpi-total-ocs">—</div>
+            <div class="kpi-hero-label">Órdenes activas</div>
+        </div>
+
+        <!-- Zona 2: métricas secundarias en filas -->
+        <div class="kpi-list">
+            <div class="kpi-row">
+                <span class="kpi-row-label">Agrupaciones</span>
+                <span class="kpi-row-value" id="kpi-agrupaciones">—</span>
+            </div>
+            <div class="kpi-row">
+                <span class="kpi-row-label">Tiendas destino</span>
+                <span class="kpi-row-value" id="kpi-tiendas">—</span>
+            </div>
+            <div class="kpi-row">
+                <span class="kpi-row-label">En tránsito</span>
+                <span class="kpi-row-value" id="kpi-transito">—</span>
+            </div>
+            <div class="kpi-row">
+                <span class="kpi-row-label">Total unidades</span>
+                <span class="kpi-row-value" id="kpi-unidades">—</span>
+            </div>
+        </div>
+
+        <!-- Zona 3: valor monetario -->
+        <div class="kpi-value-block">
+            <div class="kpi-money" id="kpi-valor">—</div>
+            <div class="kpi-money-label">Valor declarado</div>
+        </div>
+    </div>
+
+    <!-- # 6. GRID DE GRÁFICOS  -->
+    <div class="charts-grid">
+
+        <div class="chart-primary">
+            <div class="section-label">Distribución por estado</div>
+            <div style="position:relative; flex:1; min-height:260px;">
+                <canvas id="chart-estados"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-sidebar">
+            <div class="chart-sidebar-item">
+                <div class="section-label">Por proveedor</div>
+                <div style="position:relative; height:100px;">
+                    <canvas id="chart-proveedores"></canvas>
+                </div>
+            </div>
+            <div class="chart-sidebar-item">
+                <div class="section-label">Tiempos promedio (días)</div>
+                <div style="position:relative; height:100px;">
+                    <canvas id="chart-tiempos"></canvas>
+                </div>
+            </div>
+            <div class="chart-sidebar-item">
+                <div class="section-label">Por ciudad</div>
+                <div style="position:relative; height:100px;">
+                    <canvas id="chart-ciudades"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- # 7. CARGA MASIVA EXCEL -->
+    <div class="upload-area">
+        <div class="upload-left">
+            <div class="section-label">Carga masiva desde Excel</div>
+
+            <label class="upload-drop-zone" for="archivo-excel">
+                <i class="bi bi-file-earmark-spreadsheet upload-drop-zone-icon"></i>
+                <div>
+                    <div class="upload-drop-title">Seleccionar archivo .xlsx</div>
+                    <div class="upload-drop-sub">Arrastra y suelta o haz clic aquí</div>
+                </div>
+            </label>
+            <input type="file" id="archivo-excel" accept=".xlsx" class="file-input-hidden">
+
+            <div class="upload-actions">
+                <button id="btn-cargar-excel" class="btn-primary">
+                    <i class="bi bi-upload"></i> Importar OCs
+                </button>
+                <a href="/api/dashboard/plantilla-excel"
+                   id="btn-plantilla"
+                   class="btn-ghost"
+                   download>
+                    <i class="bi bi-download"></i> Plantilla
+                </a>
+            </div>
+        </div>
+
+        <div class="upload-right" id="resultado-carga">
+            <div class="upload-result-label">Resultado de importación</div>
+            <div class="upload-result-empty">Ninguna importación realizada aún.</div>
+        </div>
+    </div>
+
+    <!-- # 8. ÓRDENES POR AGRUPACIÓN -->
+    <div class="orders-section">
+        <div class="section-header">
+            <span class="section-header-label">Órdenes por agrupación</span>
+        </div>
+        <div id="agrupaciones-container">
+            
+        </div>
+    </div>
+
+</main>
+
+<!-- # 9. FOOTER -->
+<footer class="dash-footer">
+    Tracking Logistico OC Empresarial — Sistema de seguimiento logístico
+</footer>
+
+<!-- # 10. SCRIPTS -->
+<script src="js/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+
+</body>
+</html>

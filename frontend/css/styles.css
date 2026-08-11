@@ -1,0 +1,1048 @@
+
+
+/* ═══════════════════════════════════════════════════════════
+   # 1. VARIABLES GLOBALES
+   Aquí se definen todos los colores, sombras y fuentes.
+   ═══════════════════════════════════════════════════════════ */
+:root {
+    /* Colores de marca */
+    --brand-primary:       #6366f1;    
+    --brand-primary-dark:  #4f46e5;
+    --brand-accent:        #6366f1;
+    --brand-accent-light:  #818cf8;
+    --brand-warning:       #f59e0b;
+    --brand-danger:        #ef4444;
+    /* Superficies */
+    --surface:             #f9f1f1;
+    --surface-muted:       #f7f7f7;   
+    --border:              #e0e0e0;
+    /* Texto */
+    --text-primary:        #111111;
+    --text-secondary:      #777777;
+    /* Sombras */
+    --shadow-sm:           0 1px 4px rgba(0,0,0,0.06);
+    --shadow-md:           0 4px 16px rgba(0,0,0,0.08);
+    --shadow-lg:           0 8px 32px rgba(0,0,0,0.10);
+    /* Bordes redondeados */
+    --radius:              8px;
+    --radius-lg:           8px;        /* máx 8px según directriz de diseño */
+    /* Tipografía */
+    --font-sans:           'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 2. RESET Y BODY
+   Estilos base que aplican a todo el documento.
+   ═══════════════════════════════════════════════════════════ */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    color: var(--text-primary);
+    background: var(--surface-muted);   /* gris muy claro #f7f7f7 */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 3. KPI CARDS
+   
+   ═══════════════════════════════════════════════════════════ */
+.kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    text-align: center;
+    height: 100%;
+}
+
+.kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.75rem;
+    font-size: 1.25rem;
+}
+
+.kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--brand-primary);
+}
+
+.kpi-label {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.estado-bar-card {
+    background: var(--surface-muted);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+    text-align: center;
+}
+
+.estado-bar-title {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    min-height: 2.4em;
+}
+
+.estado-bar-count {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--brand-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 4. AGRUPACIONES
+   
+   ═══════════════════════════════════════════════════════════ */
+.agrupacion-card {
+    border-left: 4px solid var(--brand-accent);
+}
+
+.agrupacion-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--brand-primary);
+    margin: 0;
+}
+
+.agrupacion-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-top: 0.35rem;
+}
+
+.tag {
+    display: inline-block;
+    background: rgba(15, 76, 129, 0.08);
+    color: var(--brand-primary);
+    font-size: 0.75rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 50px;
+    margin: 0.15rem;
+}
+
+.tag-merc {
+    background: rgba(0, 168, 150, 0.12);
+    color: var(--brand-accent);
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 5. ADMIN TABS
+   Pestañas de navegación del panel de administración.
+   (OC Nueva, Catálogos, Tiempos, Escaneo)
+   ═══════════════════════════════════════════════════════════ */
+.admin-tabs .nav-link {
+    color: var(--brand-primary);
+    font-weight: 600;
+    border-radius: 10px;
+    margin-right: 0.25rem;
+    margin-bottom: 0.25rem;
+}
+
+.admin-tabs .nav-link.active {
+    background: var(--brand-primary);
+    color: #fff;
+}
+
+.admin-tabs .nav-link:not(.active):hover {
+    background: rgba(15, 76, 129, 0.08);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 6. NAVBAR — BARRA DE NAVEGACIÓN SUPERIOR
+  
+   ═══════════════════════════════════════════════════════════ */
+.app-navbar {
+    background: #5f06ee;
+    border-bottom: 1px solid var(--border);
+    box-shadow: none;
+    padding: 0;
+    height: 48px;
+    display: flex;
+    align-items: center;
+}
+
+.app-navbar .container {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.app-navbar .navbar-brand {
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.03em;
+    color: var(--text-primary) !important;
+    padding: 0;
+    margin-right: 2rem;
+}
+
+.app-navbar .navbar-nav {
+    height: 48px;
+    display: flex;
+    align-items: stretch;
+}
+
+.app-navbar .nav-link {
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--text-secondary) !important;
+    opacity: 1 !important;
+    padding: 0 1rem !important;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.app-navbar .nav-link:hover {
+    color: var(--text-primary) !important;
+}
+
+.app-navbar .nav-link.active {
+    color: var(--text-primary) !important;
+    border-bottom-color: var(--brand-accent);
+    font-weight: 700;
+}
+
+/* Botón hamburguesa en móvil */
+.app-navbar .navbar-toggler {
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+}
+
+.app-navbar .navbar-toggler-icon {
+    filter: invert(1) brightness(0);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 7.ENCABEZADO DE PÁGINA
+   
+   ═══════════════════════════════════════════════════════════ */
+.page-hero {
+    background: var(--brand-accent);   /* sólido, sin gradiente */
+    color: #ffffff;
+    padding: 2.5rem 0 3rem;
+    margin-bottom: -1.5rem;
+}
+
+.page-hero h1 {
+    font-weight: 700;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.4rem;
+}
+
+.page-hero p {
+    opacity: 0.8;
+    font-size: 0.9rem;
+    font-weight: 300;
+    max-width: 520px;
+    margin: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 8. CARDS Y PANELES
+
+   ═══════════════════════════════════════════════════════════ */
+.card-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: none;
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.card-panel:hover {
+    border-color: #c8c8c8;
+}
+
+.card-panel .panel-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.card-panel .panel-title i {
+    color: var(--brand-accent);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 9. FORMULARIOS Y BOTONES
+   
+   ═══════════════════════════════════════════════════════════ */
+.form-label {
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.form-control,
+.form-select {
+    border-radius: 10px;
+    border-color: var(--border);
+    padding: 0.65rem 0.9rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brand-accent);
+    box-shadow: 0 0 0 3px rgba(0, 168, 150, 0.15);
+}
+
+.btn-brand {
+    background: linear-gradient(135deg, var(--brand-accent), var(--brand-accent-light));
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    padding: 0.65rem 1.5rem;
+    border-radius: 10px;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.btn-brand:hover {
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(0, 168, 150, 0.35);
+}
+
+.btn-brand:active {
+    transform: translateY(0);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 10. TABLA DE ÓRDENES
+   
+   ═══════════════════════════════════════════════════════════ */
+.table-ordenes {
+    margin-bottom: 0;
+}
+
+.table-ordenes thead th {
+    background: var(--surface-muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+}
+
+.table-ordenes tbody tr {
+    transition: background 0.15s;
+}
+
+.table-ordenes tbody tr:hover {
+    background: rgba(0, 168, 150, 0.04);
+}
+
+.oc-badge {
+    display: inline-block;
+    background: rgba(15, 76, 129, 0.08);
+    color: var(--brand-primary);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    font-family: "Consolas", "Courier New", monospace;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 11. ETIQUETAS DE ESTADO LOGÍSTICO
+   
+   ═══════════════════════════════════════════════════════════ */
+.estado-pill {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border-radius: 50px;
+    white-space: nowrap;
+}
+
+.estado-creacion { background: #e8edf5; color: #0f4c81; }
+.estado-cedi_origen { background: #dbeafe; color: #1d4ed8; }
+.estado-transporte_internacional { background: #ede9fe; color: #6d28d9; }
+.estado-transporte_cedi_nacional { background: #fef3c7; color: #b45309; }
+.estado-procesamiento_cedi { background: #d1fae5; color: #047857; }
+.estado-transporte_final { background: #ccfbf1; color: #0f766e; }
+
+/* ═══════════════════════════════════════════════════════════
+   # 12. BARRA DE PROGRESO
+  
+   ═══════════════════════════════════════════════════════════ */
+.progress-sm {
+    height: 6px;
+    border-radius: 50px;
+    background: var(--border);
+    min-width: 80px;
+}
+
+.progress-sm .progress-bar {
+    background: linear-gradient(90deg, var(--brand-accent), var(--brand-accent-light));
+    border-radius: 50px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 13. TARJETAS DE LA PÁGINA DE INICIO
+  
+   ═══════════════════════════════════════════════════════════ */
+.landing-card {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    height: 100%;
+}
+
+.landing-card .card-panel {
+    height: 100%;
+    text-align: center;
+    padding: 2.5rem 2rem;
+}
+
+.landing-card:hover .card-panel {
+    border-color: var(--brand-accent);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.landing-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+    font-size: 2rem;
+}
+
+.landing-icon.admin {
+    background: rgba(15, 76, 129, 0.1);
+    color: var(--brand-primary);
+}
+
+.landing-icon.tracking {
+    background: rgba(0, 168, 150, 0.12);
+    color: var(--brand-accent);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 14. BUSCADOR DE TRACKING
+   
+   ═══════════════════════════════════════════════════════════ */
+.search-box {
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.search-box .input-group {
+    box-shadow: var(--shadow-md);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.search-box .form-control {
+    border: none;
+    padding: 1rem 1.25rem;
+    font-size: 1.05rem;
+}
+
+.search-box .btn-brand {
+    padding: 1rem 1.75rem;
+    border-radius: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 15. LÍNEA DE TIEMPO LOGÍSTICA (STEPPER)
+   
+   ═══════════════════════════════════════════════════════════ */
+.tracking-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.summary-item {
+    background: var(--surface-muted);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+}
+
+.summary-item .label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.summary-item .value {
+    font-weight: 700;
+    color: var(--brand-primary);
+}
+
+.timeline-container {
+    position: relative;
+    padding: 1rem 0;
+}
+
+.timeline-item {
+    display: flex;
+    gap: 1.25rem;
+    margin-bottom: 0;
+}
+
+.timeline-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.timeline-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    z-index: 1;
+    transition: all 0.3s;
+}
+
+.timeline-connector {
+    width: 3px;
+    flex: 1;
+    min-height: 40px;
+    margin: 4px 0;
+    border-radius: 2px;
+}
+
+.timeline-item.completado .timeline-icon {
+    background: var(--brand-accent);
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(0, 168, 150, 0.2);
+}
+
+.timeline-item.completado .timeline-connector {
+    background: var(--brand-accent);
+}
+
+.timeline-item.activo .timeline-icon {
+    background: var(--brand-primary);
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(15, 76, 129, 0.25);
+    animation: pulse-ring 2s infinite;
+}
+
+.timeline-item.activo .timeline-connector {
+    background: linear-gradient(to bottom, var(--brand-primary), var(--border));
+}
+
+.timeline-item.pendiente .timeline-icon {
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+    border: 2px solid var(--border);
+}
+
+.timeline-item.pendiente .timeline-connector {
+    background: var(--border);
+}
+
+@keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(15, 76, 129, 0.25); }
+    50% { box-shadow: 0 0 0 8px rgba(15, 76, 129, 0.12); }
+}
+
+.timeline-content {
+    padding-bottom: 2rem;
+    flex: 1;
+}
+
+.timeline-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.timeline-item.pendiente .timeline-title {
+    color: var(--text-secondary);
+}
+
+.timeline-meta {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.timeline-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 50px;
+}
+
+.badge-completado { background: #d1fae5; color: #047857; }
+.badge-activo { background: #dbeafe; color: #1d4ed8; }
+.badge-pendiente { background: #f1f5f9; color: #64748b; }
+
+/* ═══════════════════════════════════════════════════════════
+   # 16. ESTADOS VACÍOS Y ERRORES.
+   ═══════════════════════════════════════════════════════════ */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    opacity: 0.35;
+    margin-bottom: 1rem;
+}
+
+.error-box {
+    background: #fef2f2;
+    color: var(--brand-danger);
+    border: 1px solid #fecaca;
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 17. PIE DE PÁGINA
+   
+   ═══════════════════════════════════════════════════════════ */
+.app-footer {
+    margin-top: auto;
+    padding: 1.25rem 0;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 18. RESPONSIVE — PANTALLAS PEQUEÑAS (MÓVIL)
+   
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    .page-hero {
+        padding: 1.75rem 0 2.5rem;
+    }
+
+    .card-panel {
+        padding: 1.25rem;
+    }
+
+    .table-responsive {
+        font-size: 0.85rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   # 19. BLOQUES DE TRACKING
+   Grid de 3 columnas en tracking.html:
+     · Bloque 1 → Información de la Orden
+     · Bloque 2 → Logística y Tránsito
+     · Bloque 3 → Estado y Alertas
+   .
+   ═══════════════════════════════════════════════════════════ */
+.tracking-blocks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.25rem;
+}
+
+.block-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 1.75rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+}
+
+.block-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.block-card .block-title {
+    font-size: 1.25rem; /* Títulos más grandes */
+    font-weight: 700;
+    color: var(--brand-primary);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-bottom: 2px solid var(--surface-muted);
+    padding-bottom: 0.5rem;
+}
+
+.block-card .block-title i {
+    color: var(--brand-accent);
+    font-size: 1.4rem; 
+}
+
+.info-item {
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.info-item:last-child {
+    margin-bottom: 0;
+}
+
+.info-item .info-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary); 
+    margin-bottom: 0.25rem;
+}
+
+.info-item .info-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+
+.info-item .info-value.oc-destacado {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--brand-primary);
+    font-family: "Consolas", "Courier New", monospace;
+    background: rgba(15, 76, 129, 0.08);
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius);
+    display: inline-block;
+    width: fit-content;
+}
+
+.info-item .info-value.fecha-secundario {
+    color: var(--text-secondary); 
+    font-weight: 500;
+}
+
+.info-item .info-value.estado-alerta-pill {
+    display: inline-block;
+    width: fit-content;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+/* ── Estilos de Semáforo para el Stepper de la Línea de Tiempo ── */
+.timeline-item.completado .timeline-icon {
+    background: #2e7d32 !important; 
+    color: #fff !important;
+    box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.2) !important;
+}
+
+.timeline-item.completado .timeline-connector {
+    background: #2e7d32 !important;
+}
+
+/* Activo - depende del estado de alerta */
+.timeline-item.activo.alerta-proceso .timeline-icon,
+.timeline-item.activo.alerta-entregado .timeline-icon {
+    background: #1976d2 !important; 
+    color: #fff !important;
+    box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.25) !important;
+}
+
+.timeline-item.activo.alerta-riesgo .timeline-icon {
+    background: #fbc02d !important; 
+    color: #000 !important;
+    box-shadow: 0 0 0 4px rgba(251, 192, 45, 0.25) !important;
+}
+
+.timeline-item.activo.alerta-retrasado .timeline-icon {
+    background: #d32f2f !important; 
+    color: #fff !important;
+    box-shadow: 0 0 0 4px rgba(211, 47, 47, 0.25) !important;
+}
+
+/* Conectores activos */
+.timeline-item.activo.alerta-proceso .timeline-connector,
+.timeline-item.activo.alerta-entregado .timeline-connector {
+    background: linear-gradient(to bottom, #1976d2, var(--border)) !important;
+}
+.timeline-item.activo.alerta-riesgo .timeline-connector {
+    background: linear-gradient(to bottom, #fbc02d, var(--border)) !important;
+}
+.timeline-item.activo.alerta-retrasado .timeline-connector {
+    background: linear-gradient(to bottom, #d32f2f, var(--border)) !important;
+}
+
+.timeline-item.pendiente .timeline-icon {
+    background: #fffbeb !important;
+    color: #d97706 !important;
+    border: 2px solid #fef3c7 !important;
+}
+
+.timeline-item.pendiente .timeline-connector {
+    background: #fef3c7 !important;
+}
+
+/* ── Clases del estado de alerta para las celdas de las tablas o badges ── */
+.estado-alerta-entregado { background: #e8f5e9 !important; color: #2e7d32 !important; border: 1px solid #c8e6c9 !important; }
+.estado-alerta-proceso { background: #e3f2fd !important; color: #1565c0 !important; border: 1px solid #bbdefb !important; }
+.estado-alerta-riesgo { background: #fffde7 !important; color: #f57f17 !important; border: 1px solid #fff9c4 !important; }
+.estado-alerta-retrasado { background: #ffebee !important; color: #c62828 !important; border: 1px solid #ffcdd2 !important; }
+.estado-alerta-cancelado { background: #fafafa !important; color: #37474f !important; border: 1px solid #cfd8dc !important; }
+
+/* Dashboard layout grid for charts */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 576px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+body, p, span, td, th, input, select, textarea, button, small, a {
+    font-family: var(--font-sans) !important;
+}
+body, p, td, input, select, textarea, button, small, .timeline-meta, .agrupacion-meta, .text-secondary {
+    font-weight: 300 !important;
+}
+h1, h2, h3, h4, h5, h6, th, strong, .panel-title, .form-label, .btn-brand, .oc-badge, .estado-pill, .navbar-brand, .nav-link, .timeline-title, .kpi-value, .estado-bar-count, .summary-item .value {
+    font-weight: 600 !important;
+}
+
+.empty-state, .error-box, .app-footer, .app-footer .container, .page-hero .container, .search-box, .landing-card .card-panel {
+    text-align: left !important;
+}
+.page-hero .container, .search-box {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+}
+.landing-icon {
+    justify-content: flex-start !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+}
+
+.card-panel, .block-card, .search-box .input-group, .landing-card, .btn-brand, .form-control, .form-select {
+    box-shadow: none !important;
+}
+.search-box .input-group {
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+}
+.block-card {
+    box-shadow: none !important;
+    border: 1px solid var(--border) !important;
+    transition: border-color 0.15s, transform 0.15s !important;
+}
+.block-card:hover {
+    border-color: #c8c8c8 !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+
+.btn-brand {
+    background: var(--brand-primary) !important;
+    border: 1px solid var(--brand-primary) !important;
+    color: #fff !important;
+    border-radius: var(--radius) !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+.btn-brand:hover {
+    background: var(--brand-primary-dark) !important;
+    border-color: var(--brand-primary-dark) !important;
+    color: #fff !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+.progress-sm .progress-bar {
+    background: var(--brand-accent) !important;
+    border-radius: var(--radius) !important;
+}
+
+.form-control, .form-select, .btn-brand, .admin-tabs .nav-link {
+    border-radius: var(--radius) !important;
+}
+
+
+.timeline-icon {
+    width: 24px !important;
+    height: 24px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.1rem !important;
+    z-index: 2 !important;
+}
+.timeline-item.completado .timeline-icon {
+    color: var(--brand-accent) !important;
+}
+.timeline-item.activo .timeline-icon {
+    color: var(--brand-primary) !important;
+    animation: pulse-icon 1.5s infinite !important;
+}
+.timeline-item.pendiente .timeline-icon {
+    color: var(--text-secondary) !important;
+}
+.timeline-connector {
+    width: 2px !important;
+    background: var(--border) !important;
+    z-index: 1 !important;
+}
+.timeline-item.completado .timeline-connector {
+    background: var(--brand-accent) !important;
+}
+.timeline-item.activo .timeline-connector {
+    background: linear-gradient(to bottom, var(--brand-primary), var(--border)) !important;
+}
+@keyframes pulse-icon {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.15); opacity: 0.7; }
+}
+
+
+.layout-asymmetric {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+.layout-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+.layout-narrow {
+    max-width: 800px;
+    margin: 0 0 2rem 0;
+}
+@media (max-width: 992px) {
+    .layout-asymmetric {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.col-md-3 select.form-select[size] {
+    height: auto !important;
+    max-height: 110px;
+}
+
+.app-navbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid var(--border) !important;
+    height: 48px !important;
+}
+.app-navbar .nav-link {
+    font-size: 13px !important;
+    font-weight: 300 !important;
+    color: var(--text-secondary) !important;
+    border-bottom: 2px solid transparent !important;
+    height: 48px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+.app-navbar .nav-link:hover {
+    color: var(--text-primary) !important;
+}
+.app-navbar .nav-link.active {
+    color: var(--text-primary) !important;
+    border-bottom-color: var(--brand-accent) !important;
+    font-weight: 600 !important;
+}
+
+
+.page-header {
+    margin-top: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+.page-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+.page-title {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    color: var(--text-primary);
+}
+
+
+.btn-outline-primary {
+    border-color: var(--brand-accent) !important;
+    color: var(--brand-accent) !important;
+    background: transparent !important;
+    border-radius: var(--radius) !important;
+    font-weight: 600;
+}
+.btn-outline-primary:hover:not(:disabled) {
+    background: var(--brand-accent) !important;
+    color: #ffffff !important;
+}
