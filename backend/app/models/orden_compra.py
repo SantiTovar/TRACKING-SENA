@@ -26,7 +26,9 @@ class OrdenCompra(Base):
     unidades: Mapped[int | None] = mapped_column(Integer, default=0)
     tipo_mercancia: Mapped[str | None] = mapped_column(String(150))
     valor_declarado: Mapped[float | None] = mapped_column(Numeric(14, 2))
-    estado_actual: Mapped[str] = mapped_column(String(40), default="CREACION")
+    estado_actual: Mapped[str] = mapped_column(
+        String(40), ForeignKey("estado_logistico.codigo"), default="CREACION"
+    )
     dias_transito_estimado: Mapped[int | None] = mapped_column(nullable=True)
     fecha_entrega_estimada: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(

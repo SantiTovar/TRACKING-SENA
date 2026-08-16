@@ -1,9 +1,38 @@
 """Datos iniciales para desarrollo."""
 
+import logging
+
 from sqlalchemy.orm import Session
 
+from app.config import ESTADOS_LOGISTICOS, settings
+from app.models.estado_logistico import EstadoLogistico
 from app.models.proveedor import Proveedor
 from app.models.tienda import Tienda
+from app.models.usuario import Usuario
+from app.security import hash_password
+
+logger = logging.getLogger("tracking_sena")
+
+
+def seed_estados_logisticos(db: Session) -> None:
+    """Sincroniza la tabla estado_logistico con app.config.ESTADOS_LOGISTICOS.
+
+    Debe ejecutarse antes de sembrar/crear cualquier orden_compra, ya que
+    orden_compra.estado_actual y historial_tracking.estado tienen FK hacia
+    esta tabla.
+    """
+    existentes = {e.codigo for e in db.query(EstadoLogistico).all()}
+    for estado in ESTADOS_LOGISTICOS:
+        if estado["codigo"] not in existentes:
+            db.add(
+                EstadoLogistico(
+                    codigo=estado["codigo"],
+                    nombre=estado["nombre"],
+                    orden_secuencial=estado["orden"],
+                    descripcion=estado.get("descripcion"),
+                )
+            )
+    db.commit()
 
 
 def seed_catalogos(db: Session) -> None:
@@ -54,3 +83,23 @@ def seed_catalogos(db: Session) -> None:
         )
 
     db.commit()
+
+
+def seed_admin_user(db: Session) -> None:
+    """Crea el usuario administrador inicial si todavía no existe ninguna cuenta."""
+    if db.query(Usuario).count() > 0:
+        return
+
+    db.add(
+        Usuario(
+            username=settings.admin_username,
+            nombre_completo=settings.admin_nombre,
+            password_hash=hash_password(settings.admin_password),
+        )
+    )
+    db.commit()
+    logger.warning(
+        "Usuario administrador sembrado (username=%s). "
+        "Cambia la contraseña por defecto antes de exponer la app.",
+        settings.admin_username,
+    )

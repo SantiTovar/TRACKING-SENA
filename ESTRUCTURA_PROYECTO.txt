@@ -4,24 +4,29 @@ TRACKING SENA/
 │   ├── app/
 │   │   ├── __init__.py
 │   │   ├── main.py                   # Punto de entrada FastAPI + archivos estáticos + manejo global de errores
-│   │   ├── config.py                 # Configuración (DB, CORS, estados logísticos)
+│   │   ├── config.py                 # Configuración (DB, CORS, estados logísticos, auth)
 │   │   ├── database.py               # Engine y sesión SQLAlchemy
+│   │   ├── security.py               # Hashing bcrypt, JWT y dependencia get_current_user
+│   │   ├── rate_limit.py             # Bloqueo por fuerza bruta en /api/auth/login (en memoria)
 │   │   ├── migrate.py                # Migraciones ligeras de columnas (dev)
-│   │   ├── seed.py                   # Datos semilla de tiendas/proveedores
+│   │   ├── seed.py                   # Datos semilla (tiendas/proveedores/usuario admin)
 │   │   │
 │   │   ├── models/                   # CAPA MODELO (ORM)
 │   │   │   ├── __init__.py
 │   │   │   ├── tienda.py
 │   │   │   ├── proveedor.py
 │   │   │   ├── agrupacion.py
+│   │   │   ├── estado_logistico.py   # Catálogo referencial (FK desde orden_compra/historial/config_transito)
 │   │   │   ├── config_transito.py
 │   │   │   ├── orden_compra.py
-│   │   │   └── historial_tracking.py
+│   │   │   ├── historial_tracking.py
+│   │   │   └── usuario.py            # Cuentas de acceso (username, hash, activo)
 │   │   │
 │   │   ├── schemas/                  # DTOs / validación Pydantic
 │   │   │   ├── __init__.py
 │   │   │   ├── tracking.py
-│   │   │   └── dashboard.py
+│   │   │   ├── dashboard.py
+│   │   │   └── auth.py               # LoginRequest, UsuarioOut
 │   │   │
 │   │   ├── services/                 # CAPA LÓGICA DE NEGOCIO
 │   │   │   ├── __init__.py
@@ -34,27 +39,32 @@ TRACKING SENA/
 │   │   │
 │   │   └── routes/                   # CAPA CONTROLADOR (API REST)
 │   │       ├── __init__.py
+│   │       ├── auth_routes.py        # /api/auth: login, logout, me
 │   │       ├── orden_routes.py
 │   │       ├── catalogo_routes.py
 │   │       └── dashboard_routes.py
 │   │
 │   ├── tests/
-│   │   └── test_tracking.py          # Pruebas unitarias (estados, catálogos, dashboard, Excel)
+│   │   └── test_tracking.py          # Pruebas unitarias (estados, catálogos, dashboard, Excel, auth)
 │   └── pytest.ini
 │
 ├── database/
-│   └── init.sql                      # Script DDL PostgreSQL de referencia (ver nota en README)
+│   └── init.sql                      # Script DDL PostgreSQL — alineado con los modelos SQLAlchemy
+│                                        (incluye estado_logistico y usuario)
 │
 ├── frontend/                         # CAPA VISTA (HTML puro + Bootstrap 5)
-│   ├── index.html                    # Página de inicio / navegación
-│   ├── admin.html                    # Panel administrador (OC, catálogos, tránsito, escaneo)
-│   ├── dashboard.html                # Cuadro general (KPIs, gráficos, agrupaciones, carga Excel)
-│   ├── tracking.html                 # Línea de tiempo de seguimiento público
+│   ├── index.html                    # Página de inicio / navegación (pública)
+│   ├── login.html                    # Inicio de sesión (pública)
+│   ├── admin.html                    # Panel administrador 🔒 (OC, catálogos, tránsito, escaneo)
+│   ├── dashboard.html                # Cuadro general 🔒 (KPIs, gráficos, agrupaciones, carga Excel)
+│   ├── tracking.html                 # Línea de tiempo de seguimiento (pública a propósito)
 │   ├── css/
 │   │   ├── styles.css
 │   │   └── dashboard-dark.css
 │   └── js/
 │       ├── api.js                    # Cliente HTTP compartido + helper escapeHtml
+│       ├── auth-guard.js             # Redirige a login.html si no hay sesión válida
+│       ├── login.js
 │       ├── admin.js
 │       ├── dashboard.js
 │       ├── tracking.js

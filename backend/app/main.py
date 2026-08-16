@@ -14,14 +14,16 @@ from app.database import Base
 from app.models import (  # noqa: F401 — registra modelos ORM
     Agrupacion,
     ConfigTransito,
+    EstadoLogistico,
     HistorialTracking,
     OrdenCompra,
     Proveedor,
     Tienda,
+    Usuario,
 )
 from app.migrate import run_migrations
-from app.routes import catalogo_router, dashboard_router, orden_router
-from app.seed import seed_catalogos
+from app.routes import auth_router, catalogo_router, dashboard_router, orden_router
+from app.seed import seed_admin_user, seed_catalogos, seed_estados_logisticos
 from app.services.transito_service import seed_config_transito
 
 logging.basicConfig(
@@ -50,6 +52,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
 app.include_router(orden_router)
 app.include_router(catalogo_router)
 app.include_router(dashboard_router)
@@ -72,8 +75,10 @@ def on_startup():
     run_migrations()
     db = database.SessionLocal()
     try:
+        seed_estados_logisticos(db)  # antes de seed_config_transito: FK hacia estado_logistico
         seed_catalogos(db)
         seed_config_transito(db)
+        seed_admin_user(db)
     finally:
         db.close()
 

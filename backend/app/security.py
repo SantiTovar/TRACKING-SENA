@@ -1,0 +1,58 @@
+"""Hashing de contraseñas, emisión/verificación de JWT y guardia de rutas."""
+
+from datetime import datetime, timedelta, timezone
+
+import bcrypt
+import jwt
+from fastapi import Depends, HTTPException, Request, status
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.database import get_db
+from app.models.usuario import Usuario
+
+COOKIE_NAME = "access_token"
+JWT_ALGORITHM = "HS256"
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(password: str, password_hash: str) -> bool:
+    return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
+
+
+def create_access_token(username: str) -> str:
+    expira = datetime.now(timezone.utc) + timedelta(
+        minutes=settings.access_token_expire_minutes
+    )
+    payload = {"sub": username, "exp": expira}
+    return jwt.encode(payload, settings.secret_key, algorithm=JWT_ALGORITHM)
+
+
+def _decode_token(token: str) -> str | None:
+    try:
+        payload = jwt.decode(token, settings.secret_key, algorithms=[JWT_ALGORITHM])
+    except jwt.PyJWTError:
+        return None
+    return payload.get("sub")
+
+
+def get_current_user(request: Request, db: Session = Depends(get_db)) -> Usuario:
+    """Dependencia FastAPI: exige una cookie de sesión válida y un usuario activo."""
+    token = request.cookies.get(COOKIE_NAME)
+    username = _decode_token(token) if token else None
+    if not username:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="No autenticado. Inicia sesión para continuar.",
+        )
+
+    usuario = db.query(Usuario).filter_by(username=username, activo=True).first()
+    if not usuario:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Sesión inválida. Inicia sesión de nuevo.",
+        )
+    return usuario

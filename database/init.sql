@@ -112,3 +112,17 @@ INSERT INTO proveedor (codigo, nombre, pais) VALUES
     ('P002', 'Euro Logistics GmbH',   'Alemania'),
     ('P003', 'Andes Trading S.A.',    'Colombia')
 ON CONFLICT (codigo) DO NOTHING;
+
+-- Usuarios con acceso al panel administrador y al cuadro general.
+-- Tabla de infraestructura (autenticación), no de negocio: no tiene FK hacia
+-- ni desde las tablas anteriores. El usuario inicial se siembra por código
+-- (app/seed.py::seed_admin_user) a partir de ADMIN_USERNAME/ADMIN_PASSWORD
+-- en .env, con la contraseña ya hasheada (bcrypt) — nunca en texto plano.
+CREATE TABLE IF NOT EXISTS usuario (
+    id              SERIAL PRIMARY KEY,
+    username        VARCHAR(50)  NOT NULL UNIQUE,
+    nombre_completo VARCHAR(150) NOT NULL,
+    password_hash   VARCHAR(100) NOT NULL,
+    activo          BOOLEAN      NOT NULL DEFAULT TRUE,
+    created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);

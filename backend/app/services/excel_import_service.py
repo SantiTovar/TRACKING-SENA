@@ -25,6 +25,9 @@ COLUMNAS_ESPERADAS = {
     "observaciones",
 }
 
+MAX_BYTES_EXCEL = 5 * 1024 * 1024  # 5 MB
+MAX_FILAS_EXCEL = 5000  # filas de datos, sin contar el encabezado
+
 
 def generar_plantilla_excel() -> bytes:
     """Genera plantilla .xlsx para carga masiva."""
@@ -67,6 +70,13 @@ class ExcelImportService:
             raise HTTPException(400, "Solo se aceptan archivos .xlsx")
 
         contenido = archivo.file.read()
+        if len(contenido) > MAX_BYTES_EXCEL:
+            raise HTTPException(
+                400,
+                f"El archivo supera el tamaño máximo permitido "
+                f"({MAX_BYTES_EXCEL // (1024 * 1024)} MB).",
+            )
+
         try:
             wb = load_workbook(io.BytesIO(contenido), read_only=True)
         except Exception as exc:
@@ -76,6 +86,11 @@ class ExcelImportService:
         rows = list(ws.iter_rows(values_only=True))
         if len(rows) < 2:
             raise HTTPException(400, "El archivo no tiene filas de datos")
+        if len(rows) - 1 > MAX_FILAS_EXCEL:
+            raise HTTPException(
+                400,
+                f"El archivo tiene demasiadas filas (máximo {MAX_FILAS_EXCEL}).",
+            )
 
         headers = [str(h).strip().lower() if h else "" for h in rows[0]]
         col_map = {h: i for i, h in enumerate(headers) if h}

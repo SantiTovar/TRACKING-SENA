@@ -17,7 +17,9 @@ class HistorialTracking(Base):
     orden_id: Mapped[int] = mapped_column(
         ForeignKey("orden_compra.id", ondelete="CASCADE"), nullable=False
     )
-    estado: Mapped[str] = mapped_column(String(40), nullable=False)
+    estado: Mapped[str] = mapped_column(
+        String(40), ForeignKey("estado_logistico.codigo"), nullable=False
+    )
     fecha_registro: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

@@ -45,6 +45,7 @@
                             <i class="bi bi-signpost-split me-1"></i> Tracking
                         </a>
                     </li>
+                    <li class="nav-item d-flex align-items-center" id="auth-status-item"></li>
                 </ul>
             </div>
         </div>
@@ -91,6 +92,11 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-escaneo">
                     <i class="bi bi-upc-scan me-1"></i> Escaneo
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-cuenta">
+                    <i class="bi bi-person-gear me-1"></i> Cuenta
                 </button>
             </li>
         </ul>
@@ -338,6 +344,38 @@
                     </div>
                 </div>
             </div>
+
+        <!-- ═══════════════════════════════════════
+             # 11. TAB: CUENTA (cambiar contraseña)
+             ═══════════════════════════════════════ -->
+            <div class="tab-pane fade" id="tab-cuenta">
+                <div class="layout-narrow">
+                    <div class="card-panel">
+                        <div class="panel-title"><i class="bi bi-person-gear"></i> Cambiar contraseña</div>
+                        <p class="text-muted">
+                            Si todavía usas la contraseña de fábrica sembrada en <code>.env</code>, cámbiala aquí
+                            antes de dejar la aplicación accesible fuera de tu máquina.
+                        </p>
+                        <form id="form-cambiar-password" class="row g-3">
+                            <div class="col-12">
+                                <label for="password_actual" class="form-label">Contraseña actual *</label>
+                                <input type="password" class="form-control" id="password_actual" name="password_actual" required autocomplete="current-password">
+                            </div>
+                            <div class="col-12">
+                                <label for="password_nueva" class="form-label">Contraseña nueva *</label>
+                                <input type="password" class="form-control" id="password_nueva" name="password_nueva" required minlength="8" autocomplete="new-password">
+                                <small class="text-muted">Mínimo 8 caracteres.</small>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <button type="submit" class="btn btn-brand w-100">
+                                    <i class="bi bi-shield-lock me-1"></i> Actualizar contraseña
+                                </button>
+                            </div>
+                        </form>
+                        <div id="cambiar-password-resultado" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
         </div>
     </main>
 
@@ -353,6 +391,7 @@
      ═══════════════════════════════════════ -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/auth-guard.js"></script>
     <script src="js/admin.js"></script>
 </body>
 </html>

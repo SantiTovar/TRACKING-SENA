@@ -3,6 +3,8 @@
  */
 
 document.addEventListener("DOMContentLoaded", async () => {
+    await window.AUTH_READY;
+
     const alertContainer = document.getElementById("alert-container");
 
     await Promise.all([
@@ -18,6 +20,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("form-proveedor").addEventListener("submit", onCrearProveedor);
     document.getElementById("form-transito").addEventListener("submit", onGuardarTransito);
     document.getElementById("form-escaneo").addEventListener("submit", onEscaneo);
+    document.getElementById("form-cambiar-password").addEventListener("submit", onCambiarPassword);
 
     document.getElementById("buscar-tienda").addEventListener("input", debounce(async (e) => {
         await cargarSelects(e.target.value, document.getElementById("buscar-proveedor").value);
@@ -144,6 +147,20 @@ document.addEventListener("DOMContentLoaded", async () => {
             document.getElementById("escaneo-oc").value = "";
             document.getElementById("escaneo-oc").focus();
             await cargarOrdenes();
+        } catch (error) {
+            resultado.innerHTML = `<div class="alert alert-danger">${escapeHtml(error.message)}</div>`;
+        }
+    }
+
+    async function onCambiarPassword(event) {
+        event.preventDefault();
+        const resultado = document.getElementById("cambiar-password-resultado");
+        const actual = document.getElementById("password_actual").value;
+        const nueva = document.getElementById("password_nueva").value;
+        try {
+            const res = await API.cambiarPassword(actual, nueva);
+            resultado.innerHTML = `<div class="alert alert-success">${escapeHtml(res.mensaje)}</div>`;
+            event.target.reset();
         } catch (error) {
             resultado.innerHTML = `<div class="alert alert-danger">${escapeHtml(error.message)}</div>`;
         }

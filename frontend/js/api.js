@@ -72,6 +72,16 @@ const API = {
     getTimeline: (numeroOc) =>
         API.get(`/api/ordenes/numero/${encodeURIComponent(numeroOc)}/timeline`),
 
+    // Autenticación
+    login: (username, password) => API.post("/api/auth/login", { username, password }),
+    logout: () => API.post("/api/auth/logout", {}),
+    me: () => API.get("/api/auth/me"),
+    cambiarPassword: (passwordActual, passwordNueva) =>
+        API.post("/api/auth/cambiar-password", {
+            password_actual: passwordActual,
+            password_nueva: passwordNueva,
+        }),
+
     // Dashboard
     getDashboard: () => API.get("/api/dashboard/resumen"),
     getAgrupaciones: () => API.get("/api/dashboard/agrupaciones"),

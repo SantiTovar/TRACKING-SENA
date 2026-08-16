@@ -11,11 +11,16 @@ from app.schemas.dashboard import (
     CargaMasivaResultado,
     DashboardResumenOut,
 )
+from app.security import get_current_user
 from app.services.agrupacion_service import AgrupacionService
 from app.services.dashboard_service import DashboardService
 from app.services.excel_import_service import ExcelImportService, generar_plantilla_excel
 
-router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
+router = APIRouter(
+    prefix="/api/dashboard",
+    tags=["Dashboard"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.get("/resumen", response_model=DashboardResumenOut)

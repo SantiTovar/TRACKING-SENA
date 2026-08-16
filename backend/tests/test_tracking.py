@@ -4,13 +4,16 @@ from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import database
+from app import rate_limit
+from app.config import settings
 from app.database import Base, get_db
 from app.main import app
+from app.models.orden_compra import OrdenCompra
 from app.models.proveedor import Proveedor
 from app.models.tienda import Tienda
 
@@ -24,6 +27,13 @@ def client(monkeypatch):
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
+
+    @event.listens_for(engine, "connect")
+    def _habilitar_fk_sqlite(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
     TestingSession = sessionmaker(bind=engine)
     Base.metadata.create_all(bind=engine)
 
@@ -32,6 +42,11 @@ def client(monkeypatch):
     # base de datos real definida en DATABASE_URL (p. ej. PostgreSQL).
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", TestingSession)
+
+    # El limitador de intentos de login vive en memoria a nivel de módulo y
+    # no se reinicia solo entre tests; sin este reset, un test que agota el
+    # límite deja bloqueado el login del siguiente test.
+    rate_limit.resetear_todo()
 
     db = TestingSession()
     db.add_all(
@@ -52,11 +67,9 @@ def client(monkeypatch):
     db.commit()
     db.close()
 
-    from app.services.transito_service import seed_config_transito
-
-    db_seed = TestingSession()
-    seed_config_transito(db_seed)
-    db_seed.close()
+    # seed_config_transito ya se ejecuta dentro de on_startup (más abajo, al
+    # crear el TestClient) en el orden correcto: después de sembrar
+    # estado_logistico, del cual config_transito depende por FK.
 
     def override_get_db():
         session = TestingSession()
@@ -67,6 +80,13 @@ def client(monkeypatch):
 
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
+        # El evento de startup ya sembró el usuario admin (settings.admin_*);
+        # se inicia sesión una vez y la cookie queda activa para todo el test.
+        login = test_client.post(
+            "/api/auth/login",
+            json={"username": settings.admin_username, "password": settings.admin_password},
+        )
+        assert login.status_code == 200, login.text
         yield test_client
     app.dependency_overrides.clear()
     Base.metadata.drop_all(bind=engine)
@@ -242,3 +262,145 @@ class TestDashboard:
         )
         assert response.status_code == 200
         assert response.json()["creadas"] >= 1
+
+
+class TestAutenticacion:
+    def test_login_incorrecto_devuelve_401(self, client):
+        response = client.post(
+            "/api/auth/login",
+            json={"username": settings.admin_username, "password": "clave-incorrecta"},
+        )
+        assert response.status_code == 401
+
+    def test_endpoint_protegido_sin_sesion_devuelve_401(self, client):
+        client.post("/api/auth/logout")
+        response = client.get("/api/ordenes")
+        assert response.status_code == 401
+
+    def test_timeline_publica_no_requiere_sesion(self, client):
+        _crear_oc(client, "OC-PUB-001")
+        client.post("/api/auth/logout")
+        response = client.get("/api/ordenes/numero/OC-PUB-001/timeline")
+        assert response.status_code == 200
+
+    def test_me_devuelve_usuario_autenticado(self, client):
+        response = client.get("/api/auth/me")
+        assert response.status_code == 200
+        assert response.json()["username"] == settings.admin_username
+
+
+class TestCambioPassword:
+    def test_cambiar_password_correcto_permite_login_con_la_nueva(self, client):
+        response = client.post(
+            "/api/auth/cambiar-password",
+            json={
+                "password_actual": settings.admin_password,
+                "password_nueva": "nueva-clave-123",
+            },
+        )
+        assert response.status_code == 200
+
+        client.post("/api/auth/logout")
+        login = client.post(
+            "/api/auth/login",
+            json={"username": settings.admin_username, "password": "nueva-clave-123"},
+        )
+        assert login.status_code == 200
+
+    def test_cambiar_password_con_actual_incorrecta_devuelve_401(self, client):
+        response = client.post(
+            "/api/auth/cambiar-password",
+            json={"password_actual": "no-es-esta", "password_nueva": "otra-clave-123"},
+        )
+        assert response.status_code == 401
+
+
+class TestRateLimitLogin:
+    def test_bloquea_tras_varios_intentos_fallidos(self, client):
+        for _ in range(5):
+            response = client.post(
+                "/api/auth/login",
+                json={"username": settings.admin_username, "password": "mal"},
+            )
+            assert response.status_code == 401
+
+        response = client.post(
+            "/api/auth/login",
+            json={"username": settings.admin_username, "password": "mal"},
+        )
+        assert response.status_code == 429
+
+
+class TestLimitesExcel:
+    def test_rechaza_archivo_que_excede_tamano_maximo(self, client, monkeypatch):
+        from app.services import excel_import_service
+
+        monkeypatch.setattr(excel_import_service, "MAX_BYTES_EXCEL", 10)
+        contenido = excel_import_service.generar_plantilla_excel()
+        response = client.post(
+            "/api/dashboard/carga-excel",
+            files={
+                "archivo": (
+                    "test.xlsx",
+                    contenido,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+        )
+        assert response.status_code == 400
+        assert "tamaño" in response.json()["detail"].lower()
+
+    def test_rechaza_archivo_con_demasiadas_filas(self, client, monkeypatch):
+        import io
+
+        from openpyxl import Workbook
+
+        from app.services import excel_import_service
+
+        monkeypatch.setattr(excel_import_service, "MAX_FILAS_EXCEL", 3)
+
+        wb = Workbook()
+        ws = wb.active
+        ws.append(["numero_oc", "proveedor_codigo", "tienda_codigo"])
+        for i in range(5):
+            ws.append([f"OC-LIM-{i}", "P001", "T001"])
+        buffer = io.BytesIO()
+        wb.save(buffer)
+
+        response = client.post(
+            "/api/dashboard/carga-excel",
+            files={
+                "archivo": (
+                    "test.xlsx",
+                    buffer.getvalue(),
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+        )
+        assert response.status_code == 400
+        assert "filas" in response.json()["detail"].lower()
+
+
+class TestIntegridadReferencialEstados:
+    def test_fk_estado_logistico_rechaza_codigo_invalido(self, client):
+        """orden_compra.estado_actual referencia estado_logistico.codigo (init.sql);
+        esta prueba confirma que la FK también se aplica a nivel de base de datos,
+        no solo por validación de la capa de servicio."""
+        from sqlalchemy.exc import IntegrityError
+
+        db = database.SessionLocal()
+        try:
+            db.add(
+                OrdenCompra(
+                    numero_oc="OC-FK-TEST",
+                    fecha_creacion=date.today(),
+                    tienda_id=1,
+                    proveedor_id=1,
+                    estado_actual="CODIGO_QUE_NO_EXISTE",
+                )
+            )
+            with pytest.raises(IntegrityError):
+                db.commit()
+        finally:
+            db.rollback()
+            db.close()

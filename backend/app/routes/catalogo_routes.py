@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.models.usuario import Usuario
 from app.schemas.tracking import (
     ConfigTransitoOut,
     ConfigTransitoUpdate,
@@ -12,9 +13,14 @@ from app.schemas.tracking import (
     TiendaCreate,
     TiendaOut,
 )
+from app.security import get_current_user
 from app.services.catalogo_service import CatalogoService
 
-router = APIRouter(prefix="/api/catalogos", tags=["Catálogos"])
+router = APIRouter(
+    prefix="/api/catalogos",
+    tags=["Catálogos"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.get("/tiendas", response_model=list[TiendaOut])

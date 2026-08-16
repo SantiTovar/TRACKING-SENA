@@ -7,6 +7,7 @@
    INICIALIZACIÓN
    ───────────────────────────────────────────────────── */
 document.addEventListener("DOMContentLoaded", async () => {
+    await window.AUTH_READY;
     await cargarDashboard();
 
     document.getElementById("btn-cargar-excel").addEventListener("click", async () => {

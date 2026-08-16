@@ -50,31 +50,40 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 Abrir en el navegador: **http://localhost:8000**
 
-- `/` — Página de inicio
-- `/dashboard.html` — Cuadro general (KPIs, gráficos, agrupaciones, carga masiva por Excel)
-- `/admin.html` — Panel administrador (OC, catálogos, tiempos de tránsito, escaneo)
-- `/tracking.html` — Consulta pública de línea de tiempo
+- `/` — Página de inicio (pública)
+- `/login.html` — Inicio de sesión
+- `/dashboard.html` — Cuadro general 🔒 (KPIs, gráficos, agrupaciones, carga masiva por Excel)
+- `/admin.html` — Panel administrador 🔒 (OC, catálogos, tiempos de tránsito, escaneo)
+- `/tracking.html` — Consulta pública de línea de tiempo (no requiere sesión, a propósito)
 - `/docs` — Documentación Swagger de la API
 
-> ⚠️ **Nota de seguridad**: ninguna de estas rutas ni los endpoints de la API tienen autenticación. Es una limitación conocida del proyecto (ver [`REVISION_ARQUITECTURA_EXPOSICION_SENA.md`](REVISION_ARQUITECTURA_EXPOSICION_SENA.md)), no un descuido no documentado.
+🔒 = requiere haber iniciado sesión. Al entrar sin sesión válida, la app redirige automáticamente a `/login.html`.
 
-> ⚠️ **Dependencia de internet**: `index.html`, `admin.html` y `tracking.html` cargan Bootstrap, Bootstrap Icons y Google Fonts desde CDN. Sin conexión a internet la app funciona pero pierde estilos e íconos.
+**Usuario administrador por defecto** (sembrado automáticamente en el primer arranque si no existe ningún usuario todavía): definido por `ADMIN_USERNAME` / `ADMIN_PASSWORD` en `.env` (por defecto `admin` / `cambiar123`). **Cámbialo desde la pestaña "Cuenta" del panel admin** antes de exponer la app fuera de tu máquina — ver la explicación completa del sistema de autenticación en [`REVISION_ARQUITECTURA_EXPOSICION_SENA.md`](REVISION_ARQUITECTURA_EXPOSICION_SENA.md).
+
+El login está protegido contra fuerza bruta (5 intentos fallidos por IP+usuario bloquean 15 minutos) y la carga masiva por Excel rechaza archivos de más de 5 MB o 5000 filas.
+
+> ⚠️ **Dependencia de internet**: `index.html`, `admin.html`, `tracking.html` y `login.html` cargan Bootstrap, Bootstrap Icons y Google Fonts desde CDN. Sin conexión a internet la app funciona pero pierde estilos e íconos.
 
 ## API REST (resumen)
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| GET | `/api/ordenes` | Listar órdenes |
-| POST | `/api/ordenes` | Crear OC |
-| POST | `/api/ordenes/escaneo` | Registrar escaneo (avanza estado por número de OC) |
-| PATCH | `/api/ordenes/{id}/avanzar` | Avanzar al siguiente hito |
-| GET | `/api/ordenes/numero/{oc}/timeline` | Línea de tiempo |
-| GET | `/api/catalogos/tiendas` | Catálogo tiendas |
-| GET | `/api/catalogos/proveedores` | Catálogo proveedores |
-| PATCH | `/api/catalogos/config-transito` | Actualizar días estimados por hito |
-| GET | `/api/dashboard/resumen` | KPIs y agrupaciones para el cuadro general |
-| GET | `/api/dashboard/plantilla-excel` | Descargar plantilla de carga masiva |
-| POST | `/api/dashboard/carga-excel` | Importar OCs desde archivo Excel |
+| POST | `/api/auth/login` | Iniciar sesión (setea cookie httpOnly con JWT; con rate limiting) |
+| POST | `/api/auth/logout` | Cerrar sesión |
+| GET | `/api/auth/me` | Usuario autenticado actual |
+| POST | `/api/auth/cambiar-password` 🔒 | Cambiar la contraseña propia |
+| GET | `/api/ordenes` 🔒 | Listar órdenes |
+| POST | `/api/ordenes` 🔒 | Crear OC |
+| POST | `/api/ordenes/escaneo` 🔒 | Registrar escaneo (avanza estado por número de OC) |
+| PATCH | `/api/ordenes/{id}/avanzar` 🔒 | Avanzar al siguiente hito |
+| GET | `/api/ordenes/numero/{oc}/timeline` | Línea de tiempo — **pública a propósito** |
+| GET | `/api/catalogos/tiendas` 🔒 | Catálogo tiendas |
+| GET | `/api/catalogos/proveedores` 🔒 | Catálogo proveedores |
+| PATCH | `/api/catalogos/config-transito` 🔒 | Actualizar días estimados por hito |
+| GET | `/api/dashboard/resumen` 🔒 | KPIs y agrupaciones para el cuadro general |
+| GET | `/api/dashboard/plantilla-excel` 🔒 | Descargar plantilla de carga masiva |
+| POST | `/api/dashboard/carga-excel` 🔒 | Importar OCs desde archivo Excel |
 | GET | `/api/health` | Estado del servicio y motor de BD activo |
 
 ## Estados logísticos (secuenciales)
@@ -103,10 +112,12 @@ Cliente (HTML/JS)  →  Controlador (routes/)  →  Servicio (services/)  →  M
 
 ## Estado del proyecto y auditoría técnica
 
-`database/init.sql` documenta el diseño relacional normalizado (incluye la tabla `estado_logistico`
-con FK real), usado como evidencia académica de modelado. El esquema que SQLAlchemy genera en
-ejecución es equivalente en las tablas de negocio, pero mantiene el catálogo de estados como
-constante Python (`app/config.py`) en lugar de una tabla — ver el detalle en
+`database/init.sql` documenta el diseño relacional normalizado y coincide con el esquema que
+SQLAlchemy genera en ejecución: la tabla `estado_logistico` existe en ambos (con FK real desde
+`orden_compra.estado_actual`, `historial_tracking.estado` y `config_transito.estado_codigo`), y
+también la tabla `usuario` para el login. `app/config.py` sigue siendo la fuente de verdad para
+orden, ícono y nombre de cada hito — la tabla en base de datos es su espejo para integridad
+referencial, sembrada automáticamente al iniciar. Ver el detalle completo en
 [`REVISION_ARQUITECTURA_EXPOSICION_SENA.md`](REVISION_ARQUITECTURA_EXPOSICION_SENA.md).
 
 Ese mismo documento contiene la auditoría completa de seguridad, base de datos, navegabilidad y
