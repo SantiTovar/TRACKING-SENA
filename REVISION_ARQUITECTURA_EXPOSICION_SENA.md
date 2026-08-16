@@ -3,7 +3,7 @@
 
 > **Cómo usar este documento:** cada punto tiene un checkbox `- [ ]`. A medida que se corrige, se marca `- [x]`. Las secciones están ordenadas por prioridad real de exposición, no por orden alfabético. Cada vez que se actualice la tabla de calificación por categoría (sección 0), se debe recalcular la **nota global** de abajo y agregar una fila al historial.
 
-## 📊 Nota global actual: **8.4 / 10**
+## 📊 Nota global actual: **8.7 / 10**
 
 *Promedio simple de las 7 categorías evaluadas en la sección 0 (sin ponderar). Última actualización: 2026-08-11.*
 
@@ -11,10 +11,10 @@
 |---|---|
 | < 5.0 | No listo para exponer — hay bloqueantes técnicos evidentes |
 | 5.0 – 6.9 | Aceptable con brechas que un jurado técnico notará |
-| **7.0 – 8.4** | **← Aquí, en el borde. Listo con salvedades conocidas y ya documentadas** |
-| 8.5 – 10 | Listo, pulido de nivel profesional |
+| 7.0 – 8.4 | Listo con salvedades conocidas y ya documentadas |
+| **8.5 – 10** | **← Aquí. Listo, pulido de nivel profesional** |
 
-**Qué falta para el siguiente salto:** control de versiones sigue en 7 (falta conectar un remoto), y navegabilidad en 8 (falta paginación y quitar la dependencia de CDN). Seguridad ya está en 9 — lo único que le falta para el 10 es una pantalla de gestión de usuarios (hoy solo se puede cambiar la propia contraseña) y roles diferenciados.
+**Qué falta para el siguiente salto:** navegabilidad en 8 (falta paginación y quitar la dependencia de CDN) y arquitectura en 8 (sin Alembic, sin dockerizar). Seguridad ya está en 9 — lo único que le falta para el 10 es una pantalla de gestión de usuarios (hoy solo se puede cambiar la propia contraseña) y roles diferenciados. El proyecto ya está en el rango de "listo para exponer sin sorpresas"; lo que queda es pulido, no riesgo.
 
 ### Historial de calificación
 
@@ -24,9 +24,10 @@
 | 2026-08-10 (primera ronda de correcciones) | 7.4 / 10 | Corregidos: CORS, XSS, bug de fecha fija, URL hardcodeada, manejo global de excepciones, venv y tests reparados, Git inicializado, documentación actualizada |
 | 2026-08-11 (sistema de autenticación) | 8.1 / 10 | Implementado login real: usuarios con contraseña hasheada (bcrypt), sesión JWT en cookie httpOnly, todas las rutas administrativas protegidas, tracking público preservado a propósito, probado en navegador y con pruebas automatizadas |
 | 2026-08-11 (seguridad — segunda pasada) | 8.3 / 10 | Cerrados los tres pendientes de seguridad: *rate limiting* en el login (5 intentos / 15 min), cambio de contraseña desde la UI, límites de tamaño y filas en la carga de Excel. Probado con `pytest` y en servidor real |
-| 2026-08-11 (alineación de base de datos) | **8.4 / 10** | `database/init.sql` y el esquema real ya coinciden: se agregó el modelo `EstadoLogistico` con FK real (cerrando la última "doble fuente de verdad") y la tabla `usuario` al script SQL. Se activó la aplicación de FK en SQLite (`PRAGMA foreign_keys=ON`) y se agregó una prueba que confirma que la restricción es real, no solo documental |
+| 2026-08-11 (alineación de base de datos) | 8.4 / 10 | `database/init.sql` y el esquema real ya coinciden: se agregó el modelo `EstadoLogistico` con FK real (cerrando la última "doble fuente de verdad") y la tabla `usuario` al script SQL. Se activó la aplicación de FK en SQLite (`PRAGMA foreign_keys=ON`) y se agregó una prueba que confirma que la restricción es real, no solo documental |
+| 2026-08-11 (repositorio conectado a GitHub) | **8.7 / 10** | Se conectó y subió el repositorio a [github.com/SantiTovar/TRACKING-SENA](https://github.com/SantiTovar/TRACKING-SENA) (2 commits, working tree limpio, sin `.env`/`.db`/`venv/` en el historial). Cruza el umbral de "listo, pulido de nivel profesional" |
 
-> **Decisiones de alcance:** la autenticación, que el 2026-08-10 se había dejado como limitación documentada por decisión del autor, se implementó el 2026-08-11 a pedido explícito ("Montemos un sistema de usuarios"), ese mismo día se completó con rate limiting, cambio de contraseña y límites de Excel ("ayúdame a terminar lo de seguridad"), y luego se alineó la base de datos ("¿qué necesitas en la base de datos?" → alinear `init.sql`, seguir validando con SQLite). Ver la explicación completa en la sección 6. Los archivos sueltos (`css.zip`, mockups móviles, `.db` duplicada), Alembic y el CRUD de usuarios siguen **fuera de alcance por decisión del autor**.
+> **Decisiones de alcance:** la autenticación, que el 2026-08-10 se había dejado como limitación documentada por decisión del autor, se implementó el 2026-08-11 a pedido explícito ("Montemos un sistema de usuarios"), ese mismo día se completó con rate limiting, cambio de contraseña y límites de Excel ("ayúdame a terminar lo de seguridad"), se alineó la base de datos ("¿qué necesitas en la base de datos?" → alinear `init.sql`), y finalmente se conectó y subió el repositorio a GitHub ("súbelo todo"). Ver la explicación completa en la sección 6. Los archivos sueltos (`css.zip`, mockups móviles, `.db` duplicada), Alembic y el CRUD de usuarios siguen **fuera de alcance por decisión del autor**.
 
 ---
 
@@ -46,7 +47,7 @@ Calificación honesta por categoría (sobre 10, como arquitecto crítico). Colum
 | Navegabilidad / UX | 6 | 8 | Bug de semáforo y URL rota corregidos; flujo de login/logout probado en navegador. Falta paginación y dependencia de CDN |
 | Robustez / manejo de errores | 5 | 8 | Manejo global de excepciones, logging, venv reparado, tests ya no dependen de Postgres, FK ahora se aplican de verdad en SQLite |
 | Documentación | 7 | 9 | README y estructura actualizados, auditoría técnica documentada |
-| Control de versiones | 0 | 7 | Repo Git local con commit limpio; falta conectar remoto |
+| Control de versiones | 0 | 9 | Repo Git con historial de 2 commits claros, subido a GitHub, `.env`/`.db`/`venv/` nunca expuestos |
 
 ---
 
@@ -108,7 +109,7 @@ Calificación honesta por categoría (sobre 10, como arquitecto crítico). Colum
 
 ### 2.5 Documentación y control de versiones 🟠
 
-- [x] **No existía repositorio Git.** **Corregido**: se ejecutó `git init` y se creó un primer commit limpio (56 archivos), excluyendo `venv/`, `.env`, `.db` y caches gracias al `.gitignore`. Falta conectarlo a un remoto (GitHub/GitLab) — ver checklist final, sección 5.
+- [x] **No existía repositorio Git.** **Corregido**: se ejecutó `git init`, se creó un primer commit limpio y luego se conectó y subió a [github.com/SantiTovar/TRACKING-SENA](https://github.com/SantiTovar/TRACKING-SENA), excluyendo `venv/`, `.env`, `.db` y caches gracias al `.gitignore`.
 - [x] Sin `.gitignore` — **corregido**, se creó antes de inicializar Git (excluye `venv/`, `__pycache__/`, `.pytest_cache/`, `*.db`, `.env`).
 - [x] `ESTRUCTURA_PROYECTO.txt` estaba desactualizado. **Corregido**: se reescribió reflejando `dashboard.js`, `dashboard-dark.css`, los modelos/servicios de `agrupacion`, `config_transito`, `excel_import_service`, `transito_service`, y se referencian los documentos de evidencia.
 - [x] `README.md` no documentaba el "Cuadro General" ni la carga masiva por Excel. **Corregido**: se amplió la tabla de rutas y endpoints, se agregaron notas visibles sobre la falta de autenticación y la dependencia de CDN, y una sección "Estado del proyecto y auditoría técnica" que enlaza a este documento.
@@ -168,18 +169,18 @@ Calificación honesta por categoría (sobre 10, como arquitecto crítico). Colum
    - Registrar un "escaneo" y mostrar cómo avanza el estado
    - Cerrar sesión y consultar el tracking público por número de OC (línea de tiempo) — mostrar que **no** pide login, a propósito
    - Cargar un lote desde Excel usando la plantilla
-6. **Pruebas automatizadas** (1 min): correr `pytest -v` en vivo (17 pruebas, incluye 4 de autenticación) para mostrar que el flujo de estados y el login están probados.
-7. **Cierre**: limitaciones conocidas que quedan (rate limiting, gestión de usuarios desde la UI) presentadas como *roadmap*, no como sorpresa si el jurado pregunta.
+6. **Pruebas automatizadas** (1 min): correr `pytest -v` en vivo (23 pruebas: estados, catálogos, dashboard, Excel, autenticación e integridad referencial) para mostrar que el flujo completo está probado.
+7. **Cierre**: limitaciones conocidas que quedan (gestión de usuarios desde la UI, roles, Alembic) presentadas como *roadmap*, no como sorpresa si el jurado pregunta.
 
 ---
 
 ## 5. Checklist final pre-exposición
 
 - [x] Repositorio Git creado localmente, con `.gitignore` y un primer commit limpio (56 archivos, sin `venv/`, `.env` ni `.db`)
-- [ ] Repositorio conectado a un remoto (GitHub/GitLab) y enlace a mano para la evidencia — **pendiente, requiere que definas el remoto y confirmes el push**
+- [x] Repositorio conectado a un remoto y subido: [github.com/SantiTovar/TRACKING-SENA](https://github.com/SantiTovar/TRACKING-SENA) (rama `master`, 2 commits, working tree limpio)
 - [ ] Base de datos poblada con datos de demo creíbles y variados (varios estados, varias tiendas/proveedores)
 - [x] Backend corriendo sin errores ni warnings bloqueantes al iniciar (verificado con `venv` reparado + SQLite)
-- [x] Suite de pruebas automatizadas verificada: `pytest` → 17/17 pasando (incluye login/logout/protección), sin depender de PostgreSQL
+- [x] Suite de pruebas automatizadas verificada: `pytest` → 23/23 pasando (login/logout/protección/rate limiting/FK), sin depender de PostgreSQL
 - [x] Sistema de login probado de punta a punta en navegador real: redirección sin sesión, login correcto/incorrecto, logout, tracking público sigue accesible
 - [ ] **Contraseña de administrador cambiada** si la app va a quedar accesible más allá de la máquina de exposición (por defecto `admin` / `cambiar123` en `.env`)
 - [ ] Probado en una máquina/perfil de navegador limpio (sin caché ni sesión previa)
