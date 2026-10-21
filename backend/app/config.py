@@ -1,6 +1,8 @@
 """Configuración central de la aplicación."""
 
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,6 +18,9 @@ class Settings(BaseSettings):
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     debug: bool = False
+    # Zona horaria del negocio: define qué día es "hoy" para fechas de OC y
+    # semáforo. Necesaria porque el servidor en la nube corre en UTC.
+    app_timezone: str = "America/Bogota"
 
     # Autenticación
     secret_key: str = "inseguro-cambiar-en-.env-CHANGE-ME"
@@ -82,3 +87,15 @@ ESTADOS_LOGISTICOS: list[dict] = [
 ]
 
 CODIGOS_ESTADO = [e["codigo"] for e in ESTADOS_LOGISTICOS]
+
+
+def hoy() -> date:
+    """Fecha actual en la zona horaria del negocio (no la del servidor)."""
+    return datetime.now(ZoneInfo(settings.app_timezone)).date()
+
+_NOMBRES_ESTADO = {e["codigo"]: e["nombre"] for e in ESTADOS_LOGISTICOS}
+
+
+def nombre_estado(codigo: str) -> str:
+    """Nombre legible de un estado logístico (o el código si no existe)."""
+    return _NOMBRES_ESTADO.get(codigo, codigo)

@@ -6,6 +6,9 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session, joinedload
 
 from app.config import ESTADOS_LOGISTICOS
+from app.config import hoy
+from app.config import nombre_estado as _nombre_estado
+from app.services.semaforo import calcular_semaforo, porcentaje_avance
 from app.services.transito_service import calcular_transito
 from app.models.historial_tracking import HistorialTracking
 from app.models.orden_compra import OrdenCompra
@@ -20,11 +23,9 @@ from app.schemas.tracking import (
 )
 
 
-def _nombre_estado(codigo: str) -> str:
-    for estado in ESTADOS_LOGISTICOS:
-        if estado["codigo"] == codigo:
-            return estado["nombre"]
-    return codigo
+def normalizar_numero_oc(numero_oc: str) -> str:
+    """Forma canónica del número de OC: así se guarda y así se compara."""
+    return numero_oc.upper().strip()
 
 
 def _indice_estado(codigo: str) -> int:
@@ -119,15 +120,24 @@ class TrackingService:
                 agrupacion_codigo=o.agrupacion.codigo if o.agrupacion else None,
                 dias_transito_estimado=o.dias_transito_estimado,
                 fecha_entrega_estimada=o.fecha_entrega_estimada,
+                semaforo=calcular_semaforo(o.estado_actual, o.fecha_entrega_estimada),
+                progreso=porcentaje_avance(o.estado_actual),
             )
             for o in ordenes
         ]
 
-    def crear_orden(self, datos: OrdenCompraCreate) -> OrdenCompraOut:
-        if self.db.query(OrdenCompra).filter_by(numero_oc=datos.numero_oc).first():
+    def crear_orden(
+        self,
+        datos: OrdenCompraCreate,
+        usuario: str = "sistema",
+    ) -> OrdenCompraOut:
+        # Se normaliza ANTES de comparar: si no, "oc-001" pasaba el chequeo
+        # contra "OC-001" ya guardada y reventaba en la restricción UNIQUE (500).
+        numero_oc = normalizar_numero_oc(datos.numero_oc)
+        if self.db.query(OrdenCompra).filter_by(numero_oc=numero_oc).first():
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=f"Ya existe una OC con número {datos.numero_oc}",
+                detail=f"Ya existe una OC con número {numero_oc}",
             )
 
         tienda = self.db.get(Tienda, datos.tienda_id)
@@ -138,11 +148,11 @@ class TrackingService:
         if not proveedor:
             raise HTTPException(status_code=404, detail="Proveedor no encontrado")
 
-        fecha_oc = datos.fecha_creacion or date.today()
+        fecha_oc = datos.fecha_creacion or hoy()
         dias_total, fecha_entrega = calcular_transito(self.db, proveedor, fecha_oc)
 
         orden = OrdenCompra(
-            numero_oc=datos.numero_oc.upper().strip(),
+            numero_oc=numero_oc,
             fecha_creacion=fecha_oc,
             tienda_id=datos.tienda_id,
             proveedor_id=datos.proveedor_id,
@@ -165,7 +175,7 @@ class TrackingService:
                 or f"Orden registrada. Entrega estimada: {fecha_entrega.isoformat()} "
                 f"({dias_total} días)"
             ),
-            usuario="admin",
+            usuario=usuario,
         )
         self.db.add(historial)
         self.db.commit()
@@ -178,7 +188,7 @@ class TrackingService:
         numero_oc: str,
         punto_escaneo: str = "CEDI",
         observaciones: str | None = None,
-        usuario: str | None = None,
+        usuario: str = "sistema",
     ) -> dict:
         """
         Avanza el estado al escanear el código de barras de la OC.
@@ -187,7 +197,7 @@ class TrackingService:
         orden = (
             self.db.query(OrdenCompra)
             .options(joinedload(OrdenCompra.historial))
-            .filter(OrdenCompra.numero_oc == numero_oc.upper().strip())
+            .filter(OrdenCompra.numero_oc == normalizar_numero_oc(numero_oc))
             .first()
         )
         if not orden:
@@ -204,7 +214,6 @@ class TrackingService:
                 detail="La orden ya completó todos los hitos logísticos",
             )
 
-        usuario_escaneo = usuario or f"escaneo-{punto_escaneo}"
         obs = observaciones or f"Escaneo en {punto_escaneo}"
 
         orden.estado_actual = siguiente
@@ -213,7 +222,7 @@ class TrackingService:
                 orden_id=orden.id,
                 estado=siguiente,
                 observaciones=obs,
-                usuario=usuario_escaneo,
+                usuario=usuario,
             )
         )
         self.db.commit()
@@ -254,7 +263,7 @@ class TrackingService:
                 joinedload(OrdenCompra.agrupacion),
                 joinedload(OrdenCompra.historial),
             )
-            .filter(OrdenCompra.numero_oc == numero_oc.upper().strip())
+            .filter(OrdenCompra.numero_oc == normalizar_numero_oc(numero_oc))
             .first()
         )
         if not orden:
@@ -268,7 +277,7 @@ class TrackingService:
         self,
         orden_id: int,
         observaciones: str | None = None,
-        usuario: str = "admin",
+        usuario: str = "sistema",
     ) -> OrdenCompraOut:
         orden = (
             self.db.query(OrdenCompra)
@@ -337,6 +346,9 @@ class TrackingService:
             fecha_creacion=orden_out.fecha_creacion,
             dias_transito_estimado=orden_out.dias_transito_estimado,
             fecha_entrega_estimada=orden_out.fecha_entrega_estimada,
+            semaforo=calcular_semaforo(orden_out.estado_actual, orden_out.fecha_entrega_estimada),
+            progreso=porcentaje_avance(orden_out.estado_actual),
             hitos=hitos,
-            historial=orden_out.historial,
+            # Endpoint público: no se expone qué cuenta interna registró cada hito.
+            historial=[h.model_copy(update={"usuario": None}) for h in orden_out.historial],
         )

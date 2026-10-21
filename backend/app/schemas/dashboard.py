@@ -33,6 +33,8 @@ class OrdenDashboardOut(BaseModel):
     fecha_creacion: date | None = None
     fecha_entrega_estimada: date | None = None
     dias_transito_estimado: int | None = None
+    semaforo: str = "proceso"  # entregado | retrasado | riesgo | proceso
+    progreso: int = 0  # % de avance en el flujo de hitos
 
 
 class AgrupacionResumenOut(BaseModel):

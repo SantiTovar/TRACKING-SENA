@@ -37,7 +37,7 @@ def client(monkeypatch):
     TestingSession = sessionmaker(bind=engine)
     Base.metadata.create_all(bind=engine)
 
-    # El evento de startup de la app usa app.database.engine/SessionLocal
+    # El lifespan de la app usa app.database.engine/SessionLocal
     # directamente: sin este parche, las pruebas intentarían conectarse a la
     # base de datos real definida en DATABASE_URL (p. ej. PostgreSQL).
     monkeypatch.setattr(database, "engine", engine)
@@ -67,7 +67,7 @@ def client(monkeypatch):
     db.commit()
     db.close()
 
-    # seed_config_transito ya se ejecuta dentro de on_startup (más abajo, al
+    # seed_config_transito ya se ejecuta dentro del lifespan (más abajo, al
     # crear el TestClient) en el orden correcto: después de sembrar
     # estado_logistico, del cual config_transito depende por FK.
 
@@ -80,7 +80,7 @@ def client(monkeypatch):
 
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
-        # El evento de startup ya sembró el usuario admin (settings.admin_*);
+        # El lifespan ya sembró el usuario admin (settings.admin_*);
         # se inicia sesión una vez y la cookie queda activa para todo el test.
         login = test_client.post(
             "/api/auth/login",
@@ -404,3 +404,116 @@ class TestIntegridadReferencialEstados:
         finally:
             db.rollback()
             db.close()
+
+
+def _subir_excel(client: TestClient, filas: list[list]) -> "httpx.Response":
+    import io
+
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    ws = wb.active
+    for fila in filas:
+        ws.append(fila)
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    return client.post(
+        "/api/dashboard/carga-excel",
+        files={
+            "archivo": (
+                "lote.xlsx",
+                buffer.getvalue(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+        },
+    )
+
+
+class TestRegresiones:
+    """Bugs encontrados en la revisión de arquitectura; cada prueba evita que vuelvan."""
+
+    def test_duplicado_en_minusculas_devuelve_409_y_no_500(self, client):
+        _crear_oc(client, "OC-CASE-001")
+        response = client.post(
+            "/api/ordenes",
+            json={"numero_oc": "oc-case-001", "tienda_id": 1, "proveedor_id": 1},
+        )
+        assert response.status_code == 409
+
+    def test_fila_duplicada_en_excel_no_tumba_el_lote(self, client):
+        response = _subir_excel(
+            client,
+            [
+                ["numero_oc", "proveedor_codigo", "tienda_codigo"],
+                ["OC-LOTE-1", "P001", "T001"],
+                ["oc-lote-1", "P001", "T001"],  # duplicada (otra capitalización)
+                ["OC-LOTE-2", "P001", "T001"],
+            ],
+        )
+        assert response.status_code == 200, response.text
+        data = response.json()
+        assert data["creadas"] == 2
+        assert len(data["errores"]) == 1 and "Fila 3" in data["errores"][0]
+
+    def test_excel_sin_columna_proveedor_lo_reporta_como_faltante(self, client):
+        response = _subir_excel(client, [["numero_oc", "tienda_codigo"], ["OC-SINPROV-1", "T001"]])
+        assert response.status_code == 200
+        assert "obligatorios" in response.json()["errores"][0]
+
+    def test_historial_registra_al_usuario_de_la_sesion(self, client):
+        orden = _crear_oc(client, "OC-AUD-001")
+        response = client.patch(
+            f"/api/ordenes/{orden['id']}/avanzar",
+            json={"observaciones": "x", "usuario": "gerente_general"},  # se ignora
+        )
+        usuarios = {h["usuario"] for h in response.json()["historial"]}
+        assert usuarios == {settings.admin_username}
+
+    def test_timeline_publico_no_expone_usuarios_internos(self, client):
+        _crear_oc(client, "OC-PRIV-001")
+        client.post("/api/auth/logout")
+        historial = client.get("/api/ordenes/numero/OC-PRIV-001/timeline").json()["historial"]
+        assert all(h["usuario"] is None for h in historial)
+
+    def test_config_transito_sale_en_orden_del_flujo(self, client):
+        codigos = [c["estado_codigo"] for c in client.get("/api/catalogos/config-transito").json()]
+        assert codigos[0] == "CREACION" and codigos[-1] == "TRANSPORTE_FINAL"
+
+
+class TestSemaforo:
+    """Regla única de semáforo/avance que consumen las tres pantallas."""
+
+    HOY = date(2026, 10, 21)
+
+    def test_reglas_de_semaforo(self):
+        from datetime import timedelta
+
+        from app.services.semaforo import calcular_semaforo
+
+        assert calcular_semaforo("TRANSPORTE_FINAL", self.HOY - timedelta(days=9), self.HOY) == "entregado"
+        assert calcular_semaforo("CEDI_ORIGEN", self.HOY - timedelta(days=1), self.HOY) == "retrasado"
+        assert calcular_semaforo("CEDI_ORIGEN", self.HOY, self.HOY) == "riesgo"
+        assert calcular_semaforo("CEDI_ORIGEN", self.HOY + timedelta(days=2), self.HOY) == "riesgo"
+        assert calcular_semaforo("CEDI_ORIGEN", self.HOY + timedelta(days=3), self.HOY) == "proceso"
+        assert calcular_semaforo("CREACION", None, self.HOY) == "proceso"
+
+    def test_porcentaje_avance(self):
+        from app.services.semaforo import porcentaje_avance
+
+        assert porcentaje_avance("CREACION") == 0
+        assert porcentaje_avance("TRANSPORTE_INTERNACIONAL") == 40
+        assert porcentaje_avance("TRANSPORTE_FINAL") == 100
+
+    def test_listado_y_dashboard_incluyen_semaforo(self, client):
+        _crear_oc(client, "OC-SEM-001")
+        orden = client.get("/api/ordenes").json()[0]
+        assert orden["semaforo"] == "proceso" and orden["progreso"] == 0
+        dash = client.get("/api/dashboard/resumen").json()
+        assert dash["agrupaciones"][0]["ordenes"][0]["semaforo"] == "proceso"
+
+
+class TestHealth:
+    def test_health_verifica_la_base_de_datos(self, client):
+        response = client.get("/api/health")
+        assert response.status_code == 200
+        assert response.json()["database"] == "conectada"

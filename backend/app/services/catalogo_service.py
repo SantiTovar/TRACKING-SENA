@@ -3,7 +3,9 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.config import nombre_estado
 from app.models.config_transito import ConfigTransito
+from app.models.estado_logistico import EstadoLogistico
 from app.models.proveedor import Proveedor
 from app.models.tienda import Tienda
 from app.schemas.tracking import (
@@ -84,16 +86,14 @@ class CatalogoService:
         seed_config_transito(self.db)
         configs = (
             self.db.query(ConfigTransito)
-            .order_by(ConfigTransito.estado_codigo)
+            .join(EstadoLogistico, EstadoLogistico.codigo == ConfigTransito.estado_codigo)
+            .order_by(EstadoLogistico.orden_secuencial)  # orden del flujo, no alfabético
             .all()
         )
-        from app.config import ESTADOS_LOGISTICOS
-
-        nombre_map = {e["codigo"]: e["nombre"] for e in ESTADOS_LOGISTICOS}
         return [
             ConfigTransitoOut(
                 estado_codigo=c.estado_codigo,
-                nombre_estado=nombre_map.get(c.estado_codigo, c.estado_codigo),
+                nombre_estado=nombre_estado(c.estado_codigo),
                 dias_estimados=c.dias_estimados,
             )
             for c in configs

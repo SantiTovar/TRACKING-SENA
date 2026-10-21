@@ -3,20 +3,15 @@
 from sqlalchemy.orm import Session, joinedload
 
 from app.config import ESTADOS_LOGISTICOS
+from app.config import nombre_estado as _nombre_estado
 from app.models.agrupacion import Agrupacion
+from app.services.semaforo import calcular_semaforo, porcentaje_avance
 from app.models.orden_compra import OrdenCompra
 from app.schemas.dashboard import (
     AgrupacionResumenOut,
     DashboardResumenOut,
     OrdenDashboardOut,
 )
-
-
-def _nombre_estado(codigo: str) -> str:
-    for e in ESTADOS_LOGISTICOS:
-        if e["codigo"] == codigo:
-            return e["nombre"]
-    return codigo
 
 
 class DashboardService:
@@ -140,4 +135,6 @@ class DashboardService:
             fecha_creacion=o.fecha_creacion,
             fecha_entrega_estimada=o.fecha_entrega_estimada,
             dias_transito_estimado=o.dias_transito_estimado,
+            semaforo=calcular_semaforo(o.estado_actual, o.fecha_entrega_estimada),
+            progreso=porcentaje_avance(o.estado_actual),
         )
