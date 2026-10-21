@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     function renderTimeline(data) {
-        const alerta = calcularAlerta(data);
+        const alerta = semaforoInfo(data.semaforo);
         const alertCss = `alerta-${alerta.css}`;
 
         document.getElementById("oc-numero").textContent = data.numero_oc;
@@ -94,12 +94,12 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="timeline-item ${itemClass}">
                 <div class="timeline-marker">
                     <div class="timeline-icon">
-                        <i class="bi ${iconClass}"></i>
+                        <i class="bi ${escapeHtml(iconClass)}"></i>
                     </div>
                     ${connector}
                 </div>
                 <div class="timeline-content">
-                    <h4 class="timeline-title">${hito.nombre}</h4>
+                    <h4 class="timeline-title">${escapeHtml(hito.nombre)}</h4>
                     <p class="timeline-meta">
                         ${
                             hito.fecha
@@ -121,29 +121,6 @@ document.addEventListener("DOMContentLoaded", () => {
             pendiente: "Pendiente",
         };
         return map[estado] || estado;
-    }
-
-    function calcularAlerta(data) {
-        if (data.estado_actual === 'CANCELADO') {
-            return { label: 'Cancelado', css: 'cancelado', icon: '⚫' };
-        }
-        if (data.estado_actual === 'TRANSPORTE_FINAL') {
-            return { label: 'Entregado', css: 'entregado', icon: '🟢' };
-        }
-        
-        if (data.fecha_entrega_estimada) {
-            const hoy = new Date();
-            const entrega = new Date(data.fecha_entrega_estimada + "T00:00:00");
-            const diffTime = entrega - hoy;
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            
-            if (diffDays < 0) {
-                return { label: 'Retrasado', css: 'retrasado', icon: '🔴' };
-            } else if (diffDays <= 2) {
-                return { label: 'Riesgo de retraso', css: 'riesgo', icon: '🟡' };
-            }
-        }
-        return { label: 'En proceso', css: 'proceso', icon: '🔵' };
     }
 
     function formatearFecha(fechaIso) {

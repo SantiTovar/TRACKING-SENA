@@ -188,7 +188,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return;
             }
             tbody.innerHTML = ordenes.map((o) => {
-                const alerta = calcularAlerta(o);
+                const alerta = semaforoInfo(o.semaforo);
                 return `
                 <tr>
                     <td><span class="oc-badge">${escapeHtml(o.numero_oc)}</span></td>
@@ -200,7 +200,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         <span class="estado-pill estado-alerta-${alerta.css} d-block mb-1 text-center">${alerta.icon} ${alerta.label}</span>
                         <small class="text-secondary d-block text-center" style="font-size:0.7rem">${escapeHtml(o.nombre_estado_actual)}</small>
                     </td>
-                    <td>${barraProgreso(o.estado_actual)}</td>
+                    <td>${barraProgreso(o.progreso)}</td>
                     <td>
                         <button class="btn btn-sm btn-outline-primary btn-avanzar"
                             data-id="${o.id}" data-oc="${escapeHtml(o.numero_oc)}"
@@ -217,29 +217,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         } catch (error) {
             mostrarAlerta(error.message, "danger");
         }
-    }
-
-    function calcularAlerta(o) {
-        if (o.estado_actual === 'CANCELADO') {
-            return { label: 'Cancelado', css: 'cancelado', icon: '⚫' };
-        }
-        if (o.estado_actual === 'TRANSPORTE_FINAL') {
-            return { label: 'Entregado', css: 'entregado', icon: '🟢' };
-        }
-        
-        if (o.fecha_entrega_estimada) {
-            const hoy = new Date();
-            const entrega = new Date(o.fecha_entrega_estimada + "T00:00:00");
-            const diffTime = entrega - hoy;
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            
-            if (diffDays < 0) {
-                return { label: 'Retrasado', css: 'retrasado', icon: '🔴' };
-            } else if (diffDays <= 2) {
-                return { label: 'Riesgo de retraso', css: 'riesgo', icon: '🟡' };
-            }
-        }
-        return { label: 'En proceso', css: 'proceso', icon: '🔵' };
     }
 
     async function cargarTablaTiendas(q = "") {
@@ -263,7 +240,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const configs = await API.getConfigTransito();
         tbody.innerHTML = configs.map((c) => `
             <tr>
-                <td>${c.nombre_estado}</td>
+                <td>${escapeHtml(c.nombre_estado)}</td>
                 <td style="max-width:120px">
                     <input type="number" min="0" max="365" class="form-control input-dias-transito"
                            data-estado="${c.estado_codigo}" value="${c.dias_estimados}">
@@ -275,7 +252,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const obs = prompt(`Observaciones para ${btn.dataset.oc} (opcional):`, "");
         if (obs === null) return;
         try {
-            await API.avanzarEstado(btn.dataset.id, { observaciones: obs || null, usuario: "admin" });
+            await API.avanzarEstado(btn.dataset.id, { observaciones: obs || null });
             mostrarAlerta(`${btn.dataset.oc} avanzó al siguiente hito.`, "success");
             await cargarOrdenes();
         } catch (error) {
@@ -283,10 +260,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    function barraProgreso(estadoActual) {
-        const estados = ["CREACION","CEDI_ORIGEN","TRANSPORTE_INTERNACIONAL","TRANSPORTE_CEDI_NACIONAL","PROCESAMIENTO_CEDI","TRANSPORTE_FINAL"];
-        const idx = estados.indexOf(estadoActual);
-        const pct = Math.round(((idx + 1) / estados.length) * 100);
+    function barraProgreso(pct) {
         return `<div class="progress progress-sm"><div class="progress-bar" style="width:${pct}%"></div></div>`;
     }
 

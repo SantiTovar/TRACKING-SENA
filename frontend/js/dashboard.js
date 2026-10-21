@@ -58,7 +58,7 @@ async function cargarDashboard() {
             const canvas = el.querySelector("canvas");
             if (canvas) {
                 canvas.insertAdjacentHTML("afterend",
-                    `<p style="font-size:11px; color:var(--danger); margin-top:0.5rem;">Error al cargar gráfico: ${e.message}</p>`);
+                    `<p style="font-size:11px; color:var(--danger); margin-top:0.5rem;">Error al cargar gráfico: ${escapeHtml(e.message)}</p>`);
             }
         });
     }
@@ -312,8 +312,8 @@ function renderAgrupaciones(agrupaciones) {
                     </thead>
                     <tbody>
                         ${ordenes.map(o => {
-                            const alerta   = getAlertaStatus(o);
-                            const progreso = getProgreso(o.estado_actual);
+                            const alerta   = semaforoInfo(o.semaforo);
+                            const progreso = o.progreso;
                             return `
                             <tr>
                                 <td>
@@ -377,41 +377,4 @@ function mostrarAlerta(msg, tipo) {
             <span>${escapeHtml(msg)}</span>
             <button class="dash-alert-close" onclick="this.parentElement.remove()">×</button>
         </div>`;
-}
-
-/**
- * Semáforo de entrega:
- * Entregado → verde  | Retrasado → rojo
- * Riesgo    → ámbar  | En proceso → acento
- * Cancelado → gris
- */
-function getAlertaStatus(o) {
-    if (o.estado_actual === "CANCELADO") {
-        return { label: "Cancelado", css: "cancelado" };
-    }
-    if (o.estado_actual === "TRANSPORTE_FINAL") {
-        return { label: "Entregado", css: "entregado" };
-    }
-    if (o.fecha_entrega_estimada) {
-        const hoy      = new Date();
-        const entrega  = new Date(o.fecha_entrega_estimada + "T00:00:00");
-        const diffDays = Math.ceil((entrega - hoy) / 86400000);
-
-        if (diffDays < 0)  return { label: "Retrasado",      css: "retrasado" };
-        if (diffDays <= 2) return { label: "Riesgo retraso", css: "riesgo" };
-    }
-    return { label: "En proceso", css: "proceso" };
-}
-
-/** Porcentaje de avance según el hito logístico actual */
-function getProgreso(estado) {
-    const map = {
-        CREACION:                  0,
-        CEDI_ORIGEN:               20,
-        TRANSPORTE_INTERNACIONAL:  40,
-        TRANSPORTE_CEDI_NACIONAL:  60,
-        PROCESAMIENTO_CEDI:        80,
-        TRANSPORTE_FINAL:          100,
-    };
-    return map[estado] ?? 0;
 }
