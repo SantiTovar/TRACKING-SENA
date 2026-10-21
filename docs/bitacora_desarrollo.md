@@ -36,7 +36,7 @@ Registro cronológico del trabajo sobre el proyecto: qué se hizo, por qué y c�
 - Bootstrap, Bootstrap Icons y la fuente Inter como archivos locales.
 - **PostgreSQL como único motor**, también en pruebas ([ADR-001](decisiones/ADR-001-postgresql-unico-motor.md)).
 - Sustentación el **6 de diciembre de 2026**, por **Microsoft Teams**.
-- Se creó [`PLAN_TRABAJO_SUSTENTACION.md`](../PLAN_TRABAJO_SUSTENTACION.md).
+- Se creó un plan de trabajo hasta la sustentación (documento de seguimiento personal, fuera del repositorio).
 
 ### Limpieza del repositorio
 - Eliminados `EVIDENCIA_GA6_AA2_EV02.md` y `.pdf`, `frontend/css.zip` y los mockups `frontend/mockup_inicio_mobile.html` y `mockup_tracking_mobile.html`. Siguen disponibles en el historial de Git.

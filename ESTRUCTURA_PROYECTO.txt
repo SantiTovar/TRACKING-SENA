@@ -84,5 +84,4 @@ TRACKING SENA/
 ├── INSTRUCCIONES_EJECUCION.md
 ├── REVISION_ARQUITECTURA_EXPOSICION_SENA.md   # Auditoría técnica y checklist de preparación
 ├── modelo_relacional_sena.md / .pdf           # Evidencia GA6-AA1-EV01
-├── creacion_modelo_relacional_sena.md         # Evidencia de diseño DBML/DDL
-└── PLAN_TRABAJO_SUSTENTACION.md               # Plan de trabajo hasta la sustentación
+└── creacion_modelo_relacional_sena.md         # Evidencia de diseño DBML/DDL
