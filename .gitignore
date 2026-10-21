@@ -8,8 +8,10 @@ __pycache__/
 *.pyo
 .pytest_cache/
 
-# Variables de entorno (contienen credenciales reales)
+# Variables de entorno (contienen credenciales reales), incluidas sus copias de respaldo
 .env
+.env.*
+!.env.example
 
 # Bases de datos locales
 *.db
