@@ -1,0 +1,13 @@
+# Archivos que gcloud no sube a Cloud Build. Mismo criterio que .dockerignore:
+# nunca se suben secretos ni entornos locales.
+.env
+.env.*
+venv/
+.venv/
+.git/
+**/__pycache__/
+**/.pytest_cache/
+docs/
+*.pdf
+*.db
+.claude/
