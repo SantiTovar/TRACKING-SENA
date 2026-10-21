@@ -23,4 +23,4 @@ Usar **PostgreSQL en todos los ambientes**: desarrollo, pruebas automatizadas y 
 - ✅ Las restricciones de integridad (FK, UNIQUE) se prueban en el mismo motor que las aplica en producción.
 - ⚠️ Desarrollar y probar requiere PostgreSQL instalado (ver [`../entorno/instalacion_postgresql_windows.md`](../entorno/instalacion_postgresql_windows.md)).
 - ⚠️ El esquema se debe versionar con migraciones (Alembic), no con `create_all`.
-- 🔧 Pendiente: retirar el código específico de SQLite (`PRAGMA foreign_keys`, `check_same_thread`) y pasar las pruebas a `tracking_sena_test`.
+- ✅ Implementado el 2026-10-21: se retiró el código específico de SQLite y las pruebas corren contra `tracking_sena_test` (`backend/tests/conftest.py`), con una verificación que impide ejecutarlas sobre la base de la aplicación.

@@ -1,4 +1,4 @@
-"""Migraciones ligeras para columnas nuevas (SQLite / dev)."""
+"""Migraciones ligeras para columnas nuevas (temporal: se reemplazará por Alembic)."""
 
 import logging
 

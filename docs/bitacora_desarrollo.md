@@ -65,6 +65,13 @@ Registro cronológico del trabajo sobre el proyecto: qué se hizo, por qué y c�
 - **Zona horaria del negocio** (`APP_TIMEZONE=America/Bogota`, función `hoy()` en `config.py`) para la fecha de las OC y el semáforo. Se comprobó la necesidad: a la misma hora, en París era 21 de octubre y en Bogotá todavía 20. Se agregó la dependencia `tzdata`.
 - `/api/health` ahora verifica la conexión a la base y responde 503 si no contesta. `pytest` → **33/33**.
 
+### Pruebas en PostgreSQL
+- Commits del trabajo del día: 6 commits temáticos (limpieza, configuración, backend, frontend, contenedor, documentación).
+- Las pruebas pasaron de SQLite en memoria a la base `tracking_sena_test` de PostgreSQL. La configuración compartida se movió a `backend/tests/conftest.py`: esquema creado una vez por sesión y `TRUNCATE … RESTART IDENTITY` antes de cada prueba.
+- **Protección:** pytest se detiene si `TEST_DATABASE_URL` no termina en `_test` o coincide con la base de la aplicación. Verificado: al apuntarla a `tracking_sena`, no se ejecutó ninguna prueba.
+- Verificado que las pruebas usan PostgreSQL de verdad: 1.162 transacciones registradas en `tracking_sena_test` durante una corrida. Resultado: **33/33**.
+- Retirado de `database.py` el código específico de SQLite.
+
 ### Hallazgos nuevos
 - Windows está configurado en la zona horaria de París; PostgreSQL la heredó. Hay que fijar `America/Bogota` en la aplicación (pendiente).
 - El proyecto se desplegará en **Google Cloud**. Implicaciones en el plan de trabajo.

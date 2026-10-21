@@ -106,7 +106,7 @@ cd backend
 pytest tests/test_tracking.py -v
 ```
 
-> En transición: hoy las pruebas corren sobre SQLite en memoria; según [ADR-001](docs/decisiones/ADR-001-postgresql-unico-motor.md) pasarán a la base `tracking_sena_test` de PostgreSQL (Fase 1 del plan).
+Las pruebas corren contra PostgreSQL, en la base exclusiva `tracking_sena_test` (`TEST_DATABASE_URL` en `.env`), según [ADR-001](docs/decisiones/ADR-001-postgresql-unico-motor.md). Por seguridad, pytest se niega a ejecutarse si esa URL no apunta a una base que termine en `_test`, porque vacía las tablas en cada prueba.
 
 ## Arquitectura
 

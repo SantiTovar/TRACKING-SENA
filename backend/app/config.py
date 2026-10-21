@@ -13,8 +13,10 @@ class Settings(BaseSettings):
     """Variables de entorno y constantes de negocio."""
 
     database_url: str = (
-        "postgresql://postgres:postgres@localhost:5432/tracking_sena"
+        "postgresql://trackoc_app:cambiar@localhost:5432/tracking_sena"
     )
+    # Base exclusiva para pytest; nunca debe ser la misma que database_url.
+    test_database_url: str | None = None
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     debug: bool = False
