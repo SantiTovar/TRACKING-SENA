@@ -11,6 +11,10 @@ Aplicación web para trazabilidad de órdenes de compra desde el proveedor hasta
 | Base de datos | PostgreSQL + SQLAlchemy |
 | Tests | pytest + httpx |
 
+## Documentación
+
+Índice completo en [`docs/README.md`](docs/README.md): bitácora, decisiones de arquitectura (ADR) y guías de entorno.
+
 ## Estructura del proyecto
 
 Ver archivo `ESTRUCTURA_PROYECTO.txt` para el árbol completo de directorios.
@@ -18,7 +22,7 @@ Ver archivo `ESTRUCTURA_PROYECTO.txt` para el árbol completo de directorios.
 ## Requisitos previos
 
 - Python 3.11 o superior
-- PostgreSQL 14+
+- PostgreSQL 18 (ver [`docs/entorno/instalacion_postgresql_windows.md`](docs/entorno/instalacion_postgresql_windows.md))
 
 ## Instalación
 
@@ -29,7 +33,7 @@ venv\Scripts\activate        # Windows
 # source venv/bin/activate   # Linux/Mac
 
 # 2. Instalar dependencias
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # producción + herramientas de prueba
 
 # 3. Configurar variables de entorno
 copy .env.example .env
@@ -102,7 +106,7 @@ cd backend
 pytest tests/test_tracking.py -v
 ```
 
-Las pruebas usan SQLite en memoria; no requieren PostgreSQL.
+> En transición: hoy las pruebas corren sobre SQLite en memoria; según [ADR-001](docs/decisiones/ADR-001-postgresql-unico-motor.md) pasarán a la base `tracking_sena_test` de PostgreSQL (Fase 1 del plan).
 
 ## Arquitectura
 

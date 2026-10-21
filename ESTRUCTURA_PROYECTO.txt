@@ -35,6 +35,7 @@ TRACKING SENA/
 │   │   │   ├── agrupacion_service.py
 │   │   │   ├── transito_service.py
 │   │   │   ├── dashboard_service.py
+│   │   │   ├── semaforo.py           # Regla de semáforo y % de avance (ADR-002)
 │   │   │   └── excel_import_service.py
 │   │   │
 │   │   └── routes/                   # CAPA CONTROLADOR (API REST)
@@ -70,6 +71,12 @@ TRACKING SENA/
 │       ├── tracking.js
 │       └── chart.umd.min.js          # Chart.js vendorizado localmente
 │
+├── docs/                         # Documentación técnica y de proceso
+│   ├── README.md                 # Índice de la documentación
+│   ├── bitacora_desarrollo.md    # Registro cronológico del trabajo
+│   ├── decisiones/               # Decisiones de arquitectura (ADR-001 … ADR-005)
+│   └── entorno/                  # Guías de ambiente (instalación de PostgreSQL)
+│
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
@@ -78,7 +85,4 @@ TRACKING SENA/
 ├── REVISION_ARQUITECTURA_EXPOSICION_SENA.md   # Auditoría técnica y checklist de preparación
 ├── modelo_relacional_sena.md / .pdf           # Evidencia GA6-AA1-EV01
 ├── creacion_modelo_relacional_sena.md         # Evidencia de diseño DBML/DDL
-└── EVIDENCIA_GA6_AA2_EV02.md / .pdf           # Evidencia de estructura de BD y restricciones
-
-Nota: frontend/mockup_inicio_mobile.html y mockup_tracking_mobile.html son mockups
-estáticos de referencia visual, no están enlazados desde la navegación de la app.
+└── PLAN_TRABAJO_SUSTENTACION.md               # Plan de trabajo hasta la sustentación

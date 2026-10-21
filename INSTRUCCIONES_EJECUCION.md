@@ -6,25 +6,17 @@ Este documento describe detalladamente los pasos para iniciar la base de datos y
 
 ## 1. Configuración de la Base de Datos
 
-El sistema soporta dos tipos de bases de datos mediante la variable `DATABASE_URL` en el archivo `.env`:
+El proyecto usa **únicamente PostgreSQL**, en desarrollo, pruebas y producción ([ADR-001](docs/decisiones/ADR-001-postgresql-unico-motor.md)).
 
-### Opción A: PostgreSQL (Recomendado para Producción)
-Si usas PostgreSQL, asegúrate de cumplir con lo siguiente antes de iniciar el servidor:
-1. Tener el servicio de **PostgreSQL** activo en tu computador.
-2. Tener creada la base de datos llamada `tracking_sena`. Si no está creada, puedes hacerlo ejecutando en tu consola de PostgreSQL (SQL Shell / pgAdmin):
-   ```sql
-   CREATE DATABASE tracking_sena;
-   ```
-3. Verifica que las credenciales en tu archivo `.env` coincidan con tu servidor local. Ejemplo:
+1. Instalar PostgreSQL 18 y crear el usuario `trackoc_app` y las bases `tracking_sena` y `tracking_sena_test`, siguiendo la guía [`docs/entorno/instalacion_postgresql_windows.md`](docs/entorno/instalacion_postgresql_windows.md).
+2. Copiar `.env.example` como `.env` y poner en `DATABASE_URL` la contraseña real de `trackoc_app`:
    ```env
-   DATABASE_URL=postgresql://postgres:12345@localhost:5432/tracking_sena
+   DATABASE_URL=postgresql://trackoc_app:<CONTRASEÑA_APP>@localhost:5432/tracking_sena
    ```
-
-### Opción B: SQLite (Recomendado para Pruebas Rápidas sin instalar nada)
-Si prefieres no depender de un servidor PostgreSQL externo, puedes usar SQLite (la base de datos se creará automáticamente en un archivo local). Solo debes cambiar la línea en el archivo `.env` por:
-```env
-DATABASE_URL=sqlite:///../tracking_sena.db
-```
+3. Verificar que el servicio está activo:
+   ```powershell
+   Get-Service postgresql-18
+   ```
 
 ---
 
@@ -42,10 +34,19 @@ Al iniciar el servidor, el framework (FastAPI) realiza automáticamente las sigu
 Sigue estos pasos en tu terminal de Windows:
 
 ### Paso 1: Ir a la raíz del proyecto
-Abre tu consola (PowerShell o CMD) y escribe:
+Abre tu consola (PowerShell o CMD) en la carpeta donde está este archivo (la que contiene `backend/`, `frontend/` y `requirements.txt`). Por ejemplo:
 ```bash
-cd "c:\Users\atovar\Desktop\TRACKING SENA"
+cd "C:\ruta\donde\clonaste\TRACKING SENA"
 ```
+
+> **Si el `venv` no arranca** (error `No Python at ...`): el entorno virtual guarda la ruta absoluta del Python con que se creó, así que se rompe al mover la carpeta o reinstalar Python. Se arregla recreándolo:
+> ```bash
+> rmdir /s /q venv
+> py -3.12 -m venv venv
+> venv\Scripts\python -m pip install -r requirements-dev.txt
+> ```
+
+> **Antes de la exposición** confirma que el servicio `postgresql-18` está en estado *Running* (`Get-Service postgresql-18`). Se inicia solo con Windows.
 
 ### Paso 2: Activar el entorno virtual (`venv`)
 *   **En PowerShell:**
