@@ -21,9 +21,10 @@ def seed_estados_logisticos(db: Session) -> None:
     orden_compra.estado_actual y historial_tracking.estado tienen FK hacia
     esta tabla.
     """
-    existentes = {e.codigo for e in db.query(EstadoLogistico).all()}
+    existentes = {e.codigo: e for e in db.query(EstadoLogistico).all()}
     for estado in ESTADOS_LOGISTICOS:
-        if estado["codigo"] not in existentes:
+        registro = existentes.get(estado["codigo"])
+        if registro is None:
             db.add(
                 EstadoLogistico(
                     codigo=estado["codigo"],
@@ -32,6 +33,11 @@ def seed_estados_logisticos(db: Session) -> None:
                     descripcion=estado.get("descripcion"),
                 )
             )
+        else:
+            # config.py es la fuente de verdad: se actualizan nombre y descripción
+            # si cambiaron (p. ej. TRANSPORTE_FINAL al agregarse ENTREGADO).
+            registro.nombre = estado["nombre"]
+            registro.descripcion = estado.get("descripcion")
     db.commit()
 
 

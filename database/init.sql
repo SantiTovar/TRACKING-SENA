@@ -38,7 +38,8 @@ INSERT INTO estado_logistico (codigo, nombre, orden_secuencial, descripcion) VAL
     ('TRANSPORTE_INTERNACIONAL',  'Transporte Internacional',    3, 'Tránsito hacia el país de destino'),
     ('TRANSPORTE_CEDI_NACIONAL',  'Transporte a CEDI Nacional', 4, 'Aduana/puerto y traslado al CEDI principal'),
     ('PROCESAMIENTO_CEDI',        'Procesamiento CEDI Nacional', 5, 'Recepción, procesamiento y preparación de salida'),
-    ('TRANSPORTE_FINAL',          'Transporte Final (Última Milla)', 6, 'Entrega en tienda física destino')
+    ('TRANSPORTE_FINAL',          'Transporte Final (Última Milla)', 6, 'Tránsito de última milla hacia la tienda destino'),
+    ('ENTREGADO',                 'Entregado en Tienda',         7, 'Recepción confirmada en la tienda física destino')
 ON CONFLICT (codigo) DO NOTHING;
 
 -- Órdenes de compra
@@ -97,7 +98,8 @@ INSERT INTO config_transito (estado_codigo, dias_estimados) VALUES
     ('TRANSPORTE_INTERNACIONAL', 14),
     ('TRANSPORTE_CEDI_NACIONAL', 5),
     ('PROCESAMIENTO_CEDI', 4),
-    ('TRANSPORTE_FINAL', 2)
+    ('TRANSPORTE_FINAL', 2),
+    ('ENTREGADO', 0)  -- hito de cierre: no suma días de tránsito
 ON CONFLICT (estado_codigo) DO NOTHING;
 
 -- Datos semilla de demostración

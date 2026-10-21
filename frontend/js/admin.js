@@ -204,7 +204,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <td>
                         <button class="btn btn-sm btn-outline-primary btn-avanzar"
                             data-id="${o.id}" data-oc="${escapeHtml(o.numero_oc)}"
-                            ${o.estado_actual === "TRANSPORTE_FINAL" ? "disabled" : ""}>
+                            ${o.semaforo === "entregado" ? "disabled" : ""}>
                             <i class="bi bi-arrow-right-circle"></i>
                         </button>
                     </td>

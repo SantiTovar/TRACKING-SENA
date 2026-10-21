@@ -42,7 +42,7 @@ class Settings(BaseSettings):
 
 settings = Settings()
 
-# Secuencia estricta de estados logísticos (6 hitos)
+# Secuencia estricta de estados logísticos (7 hitos; el último, ENTREGADO, cierra la OC)
 ESTADOS_LOGISTICOS: list[dict] = [
     {
         "codigo": "CREACION",
@@ -83,8 +83,15 @@ ESTADOS_LOGISTICOS: list[dict] = [
         "codigo": "TRANSPORTE_FINAL",
         "nombre": "Transporte Final (Última Milla)",
         "orden": 6,
+        "icono": "bi-truck-front",
+        "descripcion": "Tránsito de última milla hacia la tienda destino",
+    },
+    {
+        "codigo": "ENTREGADO",
+        "nombre": "Entregado en Tienda",
+        "orden": 7,
         "icono": "bi-shop",
-        "descripcion": "Entrega en tienda física destino",
+        "descripcion": "Recepción confirmada en la tienda física destino",
     },
 ]
 

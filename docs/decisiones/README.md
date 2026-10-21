@@ -10,3 +10,4 @@ Cada decisión importante se documenta en un archivo numerado con el formato *Ar
 | [004](ADR-004-usuario-bd-minimo-privilegio.md) | Usuario de base de datos propio con mínimo privilegio | Aceptada | 2026-10-21 |
 | [005](ADR-005-jwt-en-cookie-httponly.md) | Sesión con JWT en cookie httpOnly | Aceptada (documentada a posteriori) | 2026-08-11 |
 | [006](ADR-006-despliegue-costo-cero.md) | Despliegue de costo cero: Cloud Run + Neon PostgreSQL | Aceptada | 2026-10-21 |
+| [007](ADR-007-estado-entregado.md) | Estado `ENTREGADO` como hito de cierre | Aceptada | 2026-10-21 |

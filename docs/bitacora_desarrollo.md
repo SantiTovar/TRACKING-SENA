@@ -72,6 +72,14 @@ Registro cronológico del trabajo sobre el proyecto: qué se hizo, por qué y c�
 - Verificado que las pruebas usan PostgreSQL de verdad: 1.162 transacciones registradas en `tracking_sena_test` durante una corrida. Resultado: **33/33**.
 - Retirado de `database.py` el código específico de SQLite.
 
+### Estado `ENTREGADO` (hito 7)
+- Nuevo hito de cierre ([ADR-007](decisiones/ADR-007-estado-entregado.md)): `TRANSPORTE_FINAL` ahora significa "en última milla" (sigue en tránsito) y `ENTREGADO`, "recibida en tienda".
+- Es una fila nueva del catálogo, sin cambios de esquema. `init.sql` actualizado y validado en una base temporal de PostgreSQL 18 (creada y borrada solo para la prueba).
+- La siembra ahora completa los hitos faltantes y sincroniza nombre y descripción desde `config.py`. Verificado sobre la base de desarrollo existente (de 6 hitos): al arrancar se agregó `ENTREGADO` con 0 días, sin perder datos ni configuración.
+- Al verificar en el navegador apareció un detalle: en el tracking público el hito final salía como "En curso". Corregido: con la OC entregada, todos los hitos se muestran completados.
+- Frontend: botón de avanzar deshabilitado según el semáforo, séptimo color en el gráfico de estados y 7 hitos en una fila en la página de inicio.
+- `pytest` → **38/38** (5 pruebas nuevas). Verificado en navegador: tracking público, panel admin y cuadro general.
+
 ### Hallazgos nuevos
 - Windows está configurado en la zona horaria de París; PostgreSQL la heredó. Hay que fijar `America/Bogota` en la aplicación (pendiente).
 - El proyecto se desplegará en **Google Cloud**. Implicaciones en el plan de trabajo.

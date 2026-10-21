@@ -310,10 +310,12 @@ class TrackingService:
     def obtener_timeline(self, numero_oc: str) -> TrackingTimelineOut:
         orden_out = self.obtener_orden_por_numero(numero_oc)
         indice_actual = _indice_estado(orden_out.estado_actual)
+        # Al llegar al último hito (ENTREGADO) la OC está cerrada: nada queda "en curso".
+        orden_cerrada = indice_actual == len(ESTADOS_LOGISTICOS) - 1
 
         hitos = []
         for idx, estado in enumerate(ESTADOS_LOGISTICOS):
-            if idx < indice_actual:
+            if idx < indice_actual or orden_cerrada:
                 estado_hito = "completado"
             elif idx == indice_actual:
                 estado_hito = "activo"

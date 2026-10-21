@@ -58,6 +58,7 @@ class TestTransicionEstados:
             "TRANSPORTE_CEDI_NACIONAL",
             "PROCESAMIENTO_CEDI",
             "TRANSPORTE_FINAL",
+            "ENTREGADO",
         ]
 
         for estado in estados_esperados:
@@ -69,13 +70,13 @@ class TestTransicionEstados:
             data = response.json()
             assert data["estado_actual"] == estado
 
-        assert len(data["historial"]) == 6
+        assert len(data["historial"]) == 7
 
     def test_no_avanza_mas_alla_del_ultimo_estado(self, client):
         orden = _crear_oc(client, "OC-FINAL-001")
         orden_id = orden["id"]
 
-        for _ in range(5):
+        for _ in range(6):
             client.patch(
                 f"/api/ordenes/{orden_id}/avanzar",
                 json={"observaciones": "Avance"},
@@ -398,7 +399,7 @@ class TestRegresiones:
 
     def test_config_transito_sale_en_orden_del_flujo(self, client):
         codigos = [c["estado_codigo"] for c in client.get("/api/catalogos/config-transito").json()]
-        assert codigos[0] == "CREACION" and codigos[-1] == "TRANSPORTE_FINAL"
+        assert codigos[0] == "CREACION" and codigos[-1] == "ENTREGADO"
 
 
 class TestSemaforo:
@@ -411,7 +412,9 @@ class TestSemaforo:
 
         from app.services.semaforo import calcular_semaforo
 
-        assert calcular_semaforo("TRANSPORTE_FINAL", self.HOY - timedelta(days=9), self.HOY) == "entregado"
+        assert calcular_semaforo("ENTREGADO", self.HOY - timedelta(days=9), self.HOY) == "entregado"
+        # En última milla todavía no está entregada: si pasó la fecha, está retrasada.
+        assert calcular_semaforo("TRANSPORTE_FINAL", self.HOY - timedelta(days=1), self.HOY) == "retrasado"
         assert calcular_semaforo("CEDI_ORIGEN", self.HOY - timedelta(days=1), self.HOY) == "retrasado"
         assert calcular_semaforo("CEDI_ORIGEN", self.HOY, self.HOY) == "riesgo"
         assert calcular_semaforo("CEDI_ORIGEN", self.HOY + timedelta(days=2), self.HOY) == "riesgo"
@@ -422,8 +425,9 @@ class TestSemaforo:
         from app.services.semaforo import porcentaje_avance
 
         assert porcentaje_avance("CREACION") == 0
-        assert porcentaje_avance("TRANSPORTE_INTERNACIONAL") == 40
-        assert porcentaje_avance("TRANSPORTE_FINAL") == 100
+        assert porcentaje_avance("TRANSPORTE_INTERNACIONAL") == 33
+        assert porcentaje_avance("TRANSPORTE_FINAL") == 83
+        assert porcentaje_avance("ENTREGADO") == 100
 
     def test_listado_y_dashboard_incluyen_semaforo(self, client):
         _crear_oc(client, "OC-SEM-001")
@@ -438,3 +442,47 @@ class TestHealth:
         response = client.get("/api/health")
         assert response.status_code == 200
         assert response.json()["database"] == "conectada"
+
+
+class TestEstadoEntregado:
+    """ENTREGADO (hito 7) separa 'en última milla' de 'recibida en tienda'."""
+
+    def _avanzar(self, client, orden_id: int, veces: int):
+        for _ in range(veces):
+            response = client.patch(f"/api/ordenes/{orden_id}/avanzar", json={})
+            assert response.status_code == 200, response.text
+        return response.json()
+
+    def test_ultima_milla_sigue_en_transito(self, client):
+        orden = _crear_oc(client, "OC-MILLA-001")
+        data = self._avanzar(client, orden["id"], 5)
+        assert data["estado_actual"] == "TRANSPORTE_FINAL"
+        dash = client.get("/api/dashboard/resumen").json()
+        assert dash["ordenes_en_transito"] == 1
+        assert client.get("/api/ordenes").json()[0]["semaforo"] != "entregado"
+
+    def test_entregada_sale_de_transito_y_se_marca_entregada(self, client):
+        orden = _crear_oc(client, "OC-ENTREGA-001")
+        data = self._avanzar(client, orden["id"], 6)
+        assert data["estado_actual"] == "ENTREGADO"
+        dash = client.get("/api/dashboard/resumen").json()
+        assert dash["ordenes_en_transito"] == 0
+        listado = client.get("/api/ordenes").json()[0]
+        assert listado["semaforo"] == "entregado" and listado["progreso"] == 100
+
+    def test_oc_entregada_muestra_todos_los_hitos_completados(self, client):
+        orden = _crear_oc(client, "OC-CERRADA-001")
+        self._avanzar(client, orden["id"], 6)
+        hitos = client.get("/api/ordenes/numero/OC-CERRADA-001/timeline").json()["hitos"]
+        assert {h["estado_visual"] for h in hitos} == {"completado"}
+
+    def test_timeline_muestra_siete_hitos(self, client):
+        _crear_oc(client, "OC-SIETE-001")
+        hitos = client.get("/api/ordenes/numero/OC-SIETE-001/timeline").json()["hitos"]
+        assert [h["codigo"] for h in hitos][-2:] == ["TRANSPORTE_FINAL", "ENTREGADO"]
+
+    def test_entregado_no_suma_dias_de_transito(self, client):
+        from app.services.transito_service import DEFAULT_DIAS
+
+        assert DEFAULT_DIAS["ENTREGADO"] == 0
+

@@ -113,6 +113,7 @@ function renderGraficos(data) {
         "#f59e0b",  // TRANSPORTE_NACIONAL   — ámbar
         "#22c55e",  // PROCESAMIENTO_CEDI    — verde
         "#14b8a6",  // TRANSPORTE_FINAL      — teal
+        "#16a34a",  // ENTREGADO             — verde intenso
     ];
 
     const ctxEstados = document.getElementById("chart-estados").getContext("2d");

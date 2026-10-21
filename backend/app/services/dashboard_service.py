@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.config import ESTADOS_LOGISTICOS
 from app.config import nombre_estado as _nombre_estado
 from app.models.agrupacion import Agrupacion
-from app.services.semaforo import calcular_semaforo, porcentaje_avance
+from app.services.semaforo import ESTADO_FINAL, calcular_semaforo, porcentaje_avance
 from app.models.orden_compra import OrdenCompra
 from app.schemas.dashboard import (
     AgrupacionResumenOut,
@@ -40,7 +40,7 @@ class DashboardService:
             tiendas_set.add(o.tienda.nombre)
             total_unidades += o.unidades or 0
             valor_total += float(o.valor_declarado or 0)
-            if o.estado_actual != "TRANSPORTE_FINAL":
+            if o.estado_actual != ESTADO_FINAL:
                 en_transito += 1
 
         agrupaciones_db = (

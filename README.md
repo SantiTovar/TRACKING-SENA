@@ -98,6 +98,7 @@ El login está protegido contra fuerza bruta (5 intentos fallidos por IP+usuario
 4. **TRANSPORTE_CEDI_NACIONAL** — Transporte a CEDI Nacional
 5. **PROCESAMIENTO_CEDI** — Procesamiento CEDI Nacional
 6. **TRANSPORTE_FINAL** — Transporte Final (Última Milla)
+7. **ENTREGADO** — Entregado en Tienda (cierre de la OC; ver [ADR-007](docs/decisiones/ADR-007-estado-entregado.md))
 
 ## Pruebas unitarias
 
