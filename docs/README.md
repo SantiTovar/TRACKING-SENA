@@ -14,7 +14,6 @@ Documentos en la raíz del repositorio:
 |---|---|
 | [`../README.md`](../README.md) | Presentación del proyecto, instalación rápida y API |
 | [`../INSTRUCCIONES_EJECUCION.md`](../INSTRUCCIONES_EJECUCION.md) | Pasos detallados para ejecutar la aplicación |
-| [`../REVISION_ARQUITECTURA_EXPOSICION_SENA.md`](../REVISION_ARQUITECTURA_EXPOSICION_SENA.md) | Auditorías técnicas y su historial de calificación |
 | [`../modelo_relacional_sena.md`](../modelo_relacional_sena.md) | Modelo relacional, cardinalidad y normalización |
 | [`../creacion_modelo_relacional_sena.md`](../creacion_modelo_relacional_sena.md) | Diseño del modelo (DBML/DDL) |
 

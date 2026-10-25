@@ -10,4 +10,3 @@ venv/
 docs/
 *.pdf
 *.db
-.claude/

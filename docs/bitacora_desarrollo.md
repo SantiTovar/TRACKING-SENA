@@ -8,8 +8,7 @@ Registro cronológico del trabajo sobre el proyecto: qué se hizo, por qué y c�
 
 ### Auditoría de arquitectura
 - Revisión completa del backend (rutas, servicios, modelos, esquemas, seguridad) y del frontend (HTML y JavaScript).
-- Calificación antes de corregir: **7.3 / 10**. El detalle está en la sección 7 de [`REVISION_ARQUITECTURA_EXPOSICION_SENA.md`](../REVISION_ARQUITECTURA_EXPOSICION_SENA.md).
-- Cada sospecha se comprobó con una prueba antes de reportarla. Se encontraron 6 defectos que la suite existente no detectaba.
+- Cada posible falla se comprobó con una prueba antes de corregirla. Se encontraron 6 defectos que la suite existente no detectaba.
 
 ### Defectos corregidos (cada uno con su prueba de regresión)
 | # | Defecto | Corrección |
@@ -29,9 +28,8 @@ Registro cronológico del trabajo sobre el proyecto: qué se hizo, por qué y c�
 - Redirección automática al login cuando expira la sesión.
 - Menú móvil de `index.html` reparado (faltaba el JavaScript de Bootstrap).
 - Resultado: `pytest` → **32/32** sin advertencias. Verificado en el navegador.
-- Calificación después de corregir: **8.0 / 10**.
 
-### Decisiones del autor (Fase 0 del plan)
+### Decisiones tomadas (Fase 0 del plan)
 - Agregar el estado `ENTREGADO`.
 - Bootstrap, Bootstrap Icons y la fuente Inter como archivos locales.
 - **PostgreSQL como único motor**, también en pruebas ([ADR-001](decisiones/ADR-001-postgresql-unico-motor.md)).
@@ -51,10 +49,10 @@ Registro cronológico del trabajo sobre el proyecto: qué se hizo, por qué y c�
 
 ### Google Cloud
 - Creado el proyecto **`trackoc-sena`** ("TrackOC SENA"), con las etiquetas `proyecto=sena-adso` y `ambiente=produccion`.
-- **Sin cuenta de facturación vinculada**, así que no puede generar costos. Vincularla es requisito de Google para usar la capa gratuita de Cloud Run; queda pendiente de la aprobación del autor (regla del proyecto: **costo 0**, todo lo que pueda generar costo se consulta antes).
+- **Sin cuenta de facturación vinculada**, así que no puede generar costos. Vincularla es requisito de Google para usar la capa gratuita de Cloud Run; quedó pendiente de revisar con calma (regla del proyecto: **costo 0**, todo lo que pueda generar costo se revisa antes).
 - Capa gratuita verificada en la documentación oficial (2026-10-21): Cloud Run, 2 millones de solicitudes, 180.000 vCPU-segundos y 360.000 GiB-segundos al mes; Artifact Registry, 0,5 GB; Cloud Build, 2.500 minutos al mes; Secret Manager, 6 versiones activas. **Cloud SQL no tiene capa gratuita** (solo una prueba de 30 días), así que se descarta para la base de producción.
 
-- Aprobado por el autor: arquitectura **Cloud Run + Neon** ([ADR-006](decisiones/ADR-006-despliegue-costo-cero.md)). Se descartó su idea de Firebase con la base en el PC, porque el servidor sería el portátil.
+- Arquitectura elegida: **Cloud Run + Neon** ([ADR-006](decisiones/ADR-006-despliegue-costo-cero.md)). Se descartó Firebase con la base en el PC, porque el servidor sería el portátil.
 - Vinculada la cuenta de facturación **"Pago de Firebase"** (la que no usa el proyecto del dashboard), con presupuesto de COP 4.000 y alertas desde COP 40.
 - Creados: repositorio de imágenes con limpieza automática, bucket regional de construcción con borrado a 1 día, secretos de producción y cuenta de servicio de solo lectura de secretos. Detalle en [`entorno/despliegue_google_cloud.md`](entorno/despliegue_google_cloud.md).
 - Primera imagen construida en Cloud Build (46 s, 72 MB). Se verificó que no se subió ningún secreto.

@@ -2,7 +2,7 @@
 
 Registro y guía replicable del ambiente de producción. La justificación de cada elección está en [ADR-006](../decisiones/ADR-006-despliegue-costo-cero.md).
 
-> **Regla irrestricta del proyecto:** todo debe tener **costo 0**. Antes de activar un servicio o cambiar una configuración que pueda generar costo, se consulta al autor.
+> **Regla irrestricta del proyecto:** todo debe tener **costo 0**. Antes de activar un servicio o cambiar una configuración que pueda generar costo, se revisa primero que esté dentro de la capa gratuita.
 
 ## 1. Recursos creados (2026-10-21)
 
@@ -67,7 +67,7 @@ El `Dockerfile` es multietapa, la imagen final corre con un usuario sin privileg
 
 ## 4. Base de datos de producción (Neon) — pendiente
 
-1. El autor crea su cuenta gratuita en <https://neon.com> (sin tarjeta).
+1. Crear una cuenta gratuita en <https://neon.com> (sin tarjeta).
 2. Proyecto `trackoc-sena`, la versión de PostgreSQL más reciente disponible, región de AWS en el este de Estados Unidos.
 3. Copiar la cadena de conexión **pooled**, que debe terminar en `?sslmode=require`.
 4. Guardarla como secreto `trackoc-database-url` (tercera de las 6 versiones gratuitas).

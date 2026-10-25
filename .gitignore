@@ -23,3 +23,7 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Documentos de seguimiento personal (no forman parte del entregable)
+REVISION_ARQUITECTURA_EXPOSICION_SENA.md
+PLAN_TRABAJO_SUSTENTACION.md

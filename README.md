@@ -63,7 +63,7 @@ Abrir en el navegador: **http://localhost:8000**
 
 🔒 = requiere haber iniciado sesión. Al entrar sin sesión válida, la app redirige automáticamente a `/login.html`.
 
-**Usuario administrador por defecto** (sembrado automáticamente en el primer arranque si no existe ningún usuario todavía): definido por `ADMIN_USERNAME` / `ADMIN_PASSWORD` en `.env` (por defecto `admin` / `cambiar123`). **Cámbialo desde la pestaña "Cuenta" del panel admin** antes de exponer la app fuera de tu máquina — ver la explicación completa del sistema de autenticación en [`REVISION_ARQUITECTURA_EXPOSICION_SENA.md`](REVISION_ARQUITECTURA_EXPOSICION_SENA.md).
+**Usuario administrador por defecto** (sembrado automáticamente en el primer arranque si no existe ningún usuario todavía): definido por `ADMIN_USERNAME` / `ADMIN_PASSWORD` en `.env` (por defecto `admin` / `cambiar123`). **Cámbialo desde la pestaña "Cuenta" del panel admin** antes de exponer la app fuera de tu máquina. El diseño del sistema de autenticación está en [ADR-005](docs/decisiones/ADR-005-jwt-en-cookie-httponly.md).
 
 El login está protegido contra fuerza bruta (5 intentos fallidos por IP+usuario bloquean 15 minutos) y la carga masiva por Excel rechaza archivos de más de 5 MB o 5000 filas.
 
@@ -115,16 +115,12 @@ Las pruebas corren contra PostgreSQL, en la base exclusiva `tracking_sena_test` 
 Cliente (HTML/JS)  →  Controlador (routes/)  →  Servicio (services/)  →  Modelo (models/)  →  PostgreSQL
 ```
 
-## Estado del proyecto y auditoría técnica
+## Modelo de datos
 
 `database/init.sql` documenta el diseño relacional normalizado y coincide con el esquema que
 SQLAlchemy genera en ejecución: la tabla `estado_logistico` existe en ambos (con FK real desde
 `orden_compra.estado_actual`, `historial_tracking.estado` y `config_transito.estado_codigo`), y
 también la tabla `usuario` para el login. `app/config.py` sigue siendo la fuente de verdad para
 orden, ícono y nombre de cada hito — la tabla en base de datos es su espejo para integridad
-referencial, sembrada automáticamente al iniciar. Ver el detalle completo en
-[`REVISION_ARQUITECTURA_EXPOSICION_SENA.md`](REVISION_ARQUITECTURA_EXPOSICION_SENA.md).
-
-Ese mismo documento contiene la auditoría completa de seguridad, base de datos, navegabilidad y
-funcionamiento, con un checklist priorizado de mejoras — es el punto de partida para entender
-qué está listo y qué es una limitación conocida antes de la sustentación.
+referencial, sembrada automáticamente al iniciar. El modelo relacional y su normalización están en
+[`modelo_relacional_sena.md`](modelo_relacional_sena.md).

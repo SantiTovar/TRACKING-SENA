@@ -4,7 +4,7 @@
 - **Fecha:** 2026-10-21
 
 ## Contexto
-El instructor exige que la aplicación esté publicada en un **servidor gratuito**, y el autor estableció una regla irrestricta: **todo lo que se implemente en la nube debe tener costo 0**, y cualquier cosa que pueda generar un costo se consulta antes. Se verificó la capa gratuita en la documentación oficial de Google Cloud (2026-10-21):
+El instructor exige que la aplicación esté publicada en un **servidor gratuito**, y el proyecto tiene una regla irrestricta: **todo lo que se implemente en la nube debe tener costo 0**, y cualquier cosa que pueda generar un costo se revisa antes. Se verificó la capa gratuita en la documentación oficial de Google Cloud (2026-10-21):
 
 | Servicio | ¿Capa gratuita permanente? |
 |---|---|
@@ -30,7 +30,7 @@ Google exige vincular una cuenta de facturación incluso para usar solo la capa 
 | Alternativa | Por qué se descartó |
 |---|---|
 | Cloud SQL | No tiene capa gratuita |
-| Firebase Hosting + backend y base en el PC del autor | El "servidor" sería el portátil: no está disponible cuando está apagado y obliga a exponer el PC a internet con un túnel. No cumple con un servidor gratuito |
+| Firebase Hosting + backend y base en el PC de desarrollo | El "servidor" sería el portátil: no está disponible cuando está apagado y obliga a exponer el PC a internet con un túnel. No cumple con un servidor gratuito |
 | Firebase Functions / App Hosting | Requieren el plan de pago Blaze |
 | VM e2-micro gratuita con PostgreSQL dentro | Hay que administrar el sistema operativo, los parches y los respaldos; más riesgo operativo y de costo (IP externa, tráfico) |
 | Supabase gratuito | Pausa el proyecto tras 7 días sin uso; el instructor podría encontrarlo apagado |

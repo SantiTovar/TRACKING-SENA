@@ -82,6 +82,5 @@ TRACKING SENA/
 ├── .gitignore
 ├── README.md
 ├── INSTRUCCIONES_EJECUCION.md
-├── REVISION_ARQUITECTURA_EXPOSICION_SENA.md   # Auditoría técnica y checklist de preparación
 ├── modelo_relacional_sena.md / .pdf           # Evidencia GA6-AA1-EV01
 └── creacion_modelo_relacional_sena.md         # Evidencia de diseño DBML/DDL
