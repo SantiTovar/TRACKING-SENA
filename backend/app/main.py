@@ -13,7 +13,7 @@ from sqlalchemy import text
 from app import database
 from app.config import Settings, settings
 from app.database import Base
-from app.models import (  # noqa: F401 — registra modelos ORM
+from app.models import (  # noqa: F401 (registra los modelos ORM)
     Agrupacion,
     ConfigTransito,
     EstadoLogistico,
@@ -101,7 +101,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 @app.get("/api/health")
 def health_check():
-    """Chequeo de salud real: responde 503 si la base de datos no contesta."""
+    """Estado del servicio. Responde 503 si la base de datos no contesta."""
     try:
         with database.engine.connect() as conn:
             conn.execute(text("SELECT 1"))

@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
             `${data.tienda.nombre} — ${data.tienda.ciudad}`;
         document.getElementById("oc-proveedor").textContent =
             `${data.proveedor.nombre} (${data.proveedor.pais})`;
-        // Nota: los campos de arriba usan textContent (no innerHTML), por lo que no requieren escapeHtml.
+        // Los campos de arriba usan textContent, así que no hace falta escapeHtml.
         
         // Fechas con clase fecha-secundario (tono apagado)
         document.getElementById("oc-fecha").textContent = formatearFecha(data.fecha_creacion);
@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? `${data.dias_transito_estimado} días`
                 : "—";
 
-        // Cargar Badge de Alerta (Semáforo)
+        // Etiqueta del semáforo
         document.getElementById("oc-alerta-badge").innerHTML = 
             `<span class="estado-alerta-pill estado-alerta-${alerta.css}">${alerta.icon} ${alerta.label}</span>`;
 
@@ -83,11 +83,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const iconClass = hito.icono || "bi-circle";
         const isActivo = hito.estado_visual === "activo";
         
-        // Connector styling for active steps
+        // La línea entre hitos toma el color de alerta en el hito activo
         const connectorClass = isActivo ? `${hito.estado_visual} ${alertCss}` : hito.estado_visual;
         const connector = isLast ? "" : `<div class="timeline-connector ${connectorClass}"></div>`;
 
-        // Item class contains the alert level for semáforo colors
+        // El hito activo lleva la clase de alerta para el color del semáforo
         const itemClass = isActivo ? `${hito.estado_visual} ${alertCss}` : hito.estado_visual;
 
         return `

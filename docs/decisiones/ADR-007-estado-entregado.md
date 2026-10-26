@@ -19,8 +19,8 @@ Agregar un séptimo hito, **`ENTREGADO` ("Entregado en Tienda")**, que cierra la
 - Las bases existentes se actualizan solas al arrancar la aplicación: la siembra agrega la fila nueva de `estado_logistico` y su configuración de tránsito, sin tocar los días que el administrador ya hubiera ajustado.
 
 ## Consecuencias
-- ✅ El semáforo y los indicadores reflejan la realidad: una OC en última milla con la fecha vencida aparece **retrasada**, no entregada.
-- ✅ El historial registra quién confirmó la entrega y cuándo (auditoría, [ADR-003](ADR-003-auditoria-con-usuario-de-sesion.md)).
-- ✅ Gracias a [ADR-002](ADR-002-reglas-de-negocio-en-backend.md) el cambio en las reglas se hizo en un solo lugar (`ESTADO_FINAL` en `services/semaforo.py`).
-- ⚠️ Las OCs que ya estaban en `TRANSPORTE_FINAL` antes de este cambio pasan a contar como "en tránsito" hasta que alguien registre la entrega. En la base de demo se regeneran los datos, así que no aplica.
-- ⚠️ El porcentaje de avance se recalcula sobre 7 hitos (por ejemplo, `TRANSPORTE_INTERNACIONAL` pasa de 40 % a 33 %).
+- **A favor:** El semáforo y los indicadores reflejan la realidad: una OC en última milla con la fecha vencida aparece **retrasada**, no entregada.
+- **A favor:** El historial registra quién confirmó la entrega y cuándo (auditoría, [ADR-003](ADR-003-auditoria-con-usuario-de-sesion.md)).
+- **A favor:** Gracias a [ADR-002](ADR-002-reglas-de-negocio-en-backend.md) el cambio en las reglas se hizo en un solo lugar (`ESTADO_FINAL` en `services/semaforo.py`).
+- **En contra:** Las OCs que ya estaban en `TRANSPORTE_FINAL` antes de este cambio pasan a contar como "en tránsito" hasta que alguien registre la entrega. En la base de demo se regeneran los datos, así que no aplica.
+- **En contra:** El porcentaje de avance se recalcula sobre 7 hitos (por ejemplo, `TRANSPORTE_INTERNACIONAL` pasa de 40 % a 33 %).

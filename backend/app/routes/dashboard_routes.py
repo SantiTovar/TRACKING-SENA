@@ -55,6 +55,6 @@ def cargar_excel(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user),
 ):
-    # Función síncrona a propósito: el trabajo es bloqueante (openpyxl + BD) y
-    # FastAPI la ejecuta en un hilo aparte sin congelar el resto del servidor.
+    # Es síncrona porque openpyxl y la BD bloquean; así FastAPI la corre en
+    # otro hilo y el servidor sigue atendiendo las demás peticiones.
     return ExcelImportService(db).importar(archivo, usuario=usuario.username)

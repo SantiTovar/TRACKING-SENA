@@ -34,8 +34,7 @@ def seed_estados_logisticos(db: Session) -> None:
                 )
             )
         else:
-            # config.py es la fuente de verdad: se actualizan nombre y descripción
-            # si cambiaron (p. ej. TRANSPORTE_FINAL al agregarse ENTREGADO).
+            # Si el nombre o la descripción cambiaron en config.py, se actualizan.
             registro.nombre = estado["nombre"]
             registro.descripcion = estado.get("descripcion")
     db.commit()

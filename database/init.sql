@@ -119,7 +119,7 @@ ON CONFLICT (codigo) DO NOTHING;
 -- Tabla de infraestructura (autenticación), no de negocio: no tiene FK hacia
 -- ni desde las tablas anteriores. El usuario inicial se siembra por código
 -- (app/seed.py::seed_admin_user) a partir de ADMIN_USERNAME/ADMIN_PASSWORD
--- en .env, con la contraseña ya hasheada (bcrypt) — nunca en texto plano.
+-- en .env, con la contraseña ya hasheada (bcrypt), nunca en texto plano.
 CREATE TABLE IF NOT EXISTS usuario (
     id              SERIAL PRIMARY KEY,
     username        VARCHAR(50)  NOT NULL UNIQUE,

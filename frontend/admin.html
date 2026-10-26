@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<!-- ═══════════════════════════════════════
-     # 1. HEAD — título y hojas de estilo
-     ═══════════════════════════════════════ -->
+<!-- 1. HEAD: título y hojas de estilo -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,9 +15,7 @@
 </head>
 <body>
 
-<!-- ═══════════════════════════════════════
-     # 2. NAVBAR — Barra de navegación superior
-     ═══════════════════════════════════════ -->
+<!-- 2. NAVBAR: Barra de navegación superior -->
     <nav class="navbar navbar-expand-lg navbar-light app-navbar">
         <div class="container">
             <a class="navbar-brand" href="index.html">
@@ -51,23 +47,17 @@
         </div>
     </nav>
 
-<!-- ═══════════════════════════════════════
-     # 3. CABECERA — Panel de Control
-     ═══════════════════════════════════════ -->
+<!-- 3. CABECERA: Panel de Control -->
     <header class="page-header container mt-4">
         <div class="page-eyebrow">Administración del sistema</div>
         <h1 class="page-title"><i class="bi bi-speedometer2 me-2"></i>Panel de Control</h1>
     </header>
 
     <main class="container py-2">
-<!-- ═══════════════════════════════════════
-     # 4. ALERTAS — Contenedor de mensajes de éxito
-     ═══════════════════════════════════════ -->
+<!-- 4. ALERTAS: Contenedor de mensajes de éxito -->
         <div id="alert-container" class="mb-3"></div>
 
-<!-- ═══════════════════════════════════════
-     # 5. TABS — Pestañas de navegación del admin
-     ═══════════════════════════════════════ -->
+<!-- 5. TABS: Pestañas de navegación del admin -->
         <ul class="nav nav-pills admin-tabs mb-4" id="adminTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-ordenes">
@@ -102,9 +92,7 @@
         </ul>
 
         <div class="tab-content">
-        <!-- ═══════════════════════════════════════
-             # 6. TAB: ÓRDENES 
-             ═══════════════════════════════════════ -->
+        <!-- 6. TAB: ÓRDENES -->
             <div class="tab-pane fade show active" id="tab-ordenes">
                 <div class="layout-asymmetric">
                     <!-- Columna Izquierda: Listado (Ancho) -->
@@ -186,9 +174,7 @@
                 </div>
             </div>
 
-        <!-- ═══════════════════════════════════════
-             # 7. TAB: CATÁLOGO DE TIENDAS
-             ═══════════════════════════════════════ -->
+        <!-- 7. TAB: CATÁLOGO DE TIENDAS -->
             <div class="tab-pane fade" id="tab-tiendas">
                 <div class="layout-asymmetric">
                     <!-- Columna Izquierda: Listado (Ancho) -->
@@ -235,9 +221,7 @@
                 </div>
             </div>
 
-        <!-- ═══════════════════════════════════════
-             # 8. TAB: CATÁLOGO DE PROVEEDORES
-             ═══════════════════════════════════════ -->
+        <!-- 8. TAB: CATÁLOGO DE PROVEEDORES -->
             <div class="tab-pane fade" id="tab-proveedores">
                 <div class="layout-asymmetric">
                     <!-- Columna Izquierda: Listado (Ancho) -->
@@ -281,9 +265,7 @@
                 </div>
             </div>
 
-        <!-- ═══════════════════════════════════════
-             # 9. TAB: TIEMPOS DE TRÁNSITO
-             ═══════════════════════════════════════ -->
+        <!-- 9. TAB: TIEMPOS DE TRÁNSITO -->
             <div class="tab-pane fade" id="tab-transito">
                 <div class="layout-narrow">
                     <div class="card-panel">
@@ -304,9 +286,7 @@
                 </div>
             </div>
 
-        <!-- ═══════════════════════════════════════
-             # 10. TAB: ESCANEO DE CÓDIGO DE BARRAS
-             ═══════════════════════════════════════ -->
+        <!-- 10. TAB: ESCANEO DE CÓDIGO DE BARRAS -->
             <div class="tab-pane fade" id="tab-escaneo">
                 <div class="layout-narrow">
                     <div class="card-panel">
@@ -345,9 +325,7 @@
                 </div>
             </div>
 
-        <!-- ═══════════════════════════════════════
-             # 11. TAB: CUENTA (cambiar contraseña)
-             ═══════════════════════════════════════ -->
+        <!-- 11. TAB: CUENTA (cambiar contraseña) -->
             <div class="tab-pane fade" id="tab-cuenta">
                 <div class="layout-narrow">
                     <div class="card-panel">
@@ -379,16 +357,12 @@
         </div>
     </main>
 
-<!-- ═══════════════════════════════════════
-     # 11. FOOTER — Pie de página
-     ═══════════════════════════════════════ -->
+<!-- 11. FOOTER: Pie de página -->
     <footer class="app-footer mt-5">
         <div class="container">Tracking Logístico OC Empresariales &mdash; Panel Administrador</div>
     </footer>
 
-<!-- ═══════════════════════════════════════
-     # 12. SCRIPTS — Carga de librerías
-     ═══════════════════════════════════════ -->
+<!-- 12. SCRIPTS: Carga de librerías -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/api.js"></script>
     <script src="js/auth-guard.js"></script>

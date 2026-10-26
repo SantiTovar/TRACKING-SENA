@@ -19,7 +19,7 @@ El panel de administración y el cuadro general no tenían autenticación. Se ne
 | Sesiones guardadas en el servidor | Requieren un almacenamiento compartido (Redis o una tabla) para escalar a varias instancias |
 
 ## Consecuencias
-- ✅ Sin estado en el servidor: escala horizontalmente (varias instancias en Cloud Run).
-- ⚠️ Un token sigue siendo válido hasta que expira, aunque se cierre sesión o se cambie la contraseña. Mitigación planificada: campo `token_version` en `usuario`.
-- ⚠️ El *rate limiting* está en memoria: con varias instancias, cada una lleva su propio conteo. En la nube conviene moverlo a la base de datos o a Redis.
-- ⚠️ En producción con HTTPS, `COOKIE_SECURE` debe estar en `true`.
+- **A favor:** Sin estado en el servidor: escala horizontalmente (varias instancias en Cloud Run).
+- **En contra:** Un token sigue siendo válido hasta que expira, aunque se cierre sesión o se cambie la contraseña. Mitigación planificada: campo `token_version` en `usuario`.
+- **En contra:** El *rate limiting* está en memoria: con varias instancias, cada una lleva su propio conteo. En la nube conviene moverlo a la base de datos o a Redis.
+- **En contra:** En producción con HTTPS, `COOKIE_SECURE` debe estar en `true`.

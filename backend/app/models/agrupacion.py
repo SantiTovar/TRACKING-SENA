@@ -1,4 +1,4 @@
-"""Modelo Agrupación — lote de OCs relacionadas."""
+"""Modelo Agrupación: lote de OCs relacionadas."""
 
 from datetime import datetime
 

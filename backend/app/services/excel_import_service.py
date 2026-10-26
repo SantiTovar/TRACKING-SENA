@@ -189,9 +189,8 @@ class ExcelImportService:
                 if ag_codigo:
                     agrupacion_usada = ag_codigo
             except Exception as exc:
-                # Cada fila se confirma por separado (crear_orden hace commit);
-                # si una falla se descarta solo esa, y la sesión queda usable
-                # para las siguientes en vez de tumbar todo el lote con un 500.
+                # Cada fila se guarda por separado (crear_orden hace commit). Si una
+                # falla, se hace rollback solo de esa y se sigue con las demás.
                 self.db.rollback()
                 if isinstance(exc, HTTPException):
                     detalle = exc.detail

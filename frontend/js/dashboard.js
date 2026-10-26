@@ -1,11 +1,8 @@
 /**
- * Dashboard — Cuadro General
- * Diseño dark edition (Linear/Vercel style)
+ * Cuadro general: indicadores, gráficos y órdenes por agrupación.
  */
 
-/* ─────────────────────────────────────────────────────
-   INICIALIZACIÓN
-   ───────────────────────────────────────────────────── */
+/* INICIALIZACIÓN */
 document.addEventListener("DOMContentLoaded", async () => {
     await window.AUTH_READY;
     await cargarDashboard();
@@ -44,9 +41,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 });
 
-/* ─────────────────────────────────────────────────────
-   CARGA PRINCIPAL
-   ───────────────────────────────────────────────────── */
+/* CARGA PRINCIPAL */
 async function cargarDashboard() {
     const data = await API.getDashboard();
     renderKpis(data);
@@ -65,10 +60,8 @@ async function cargarDashboard() {
     renderAgrupaciones(data.agrupaciones);
 }
 
-/* ─────────────────────────────────────────────────────
-   # renderKpis — actualiza los 5 valores individuales
-   Los IDs corresponden a elementos fijos en el HTML.
-   ───────────────────────────────────────────────────── */
+/* renderKpis: actualiza los 5 valores individuales
+   Los IDs corresponden a elementos fijos en el HTML. */
 function renderKpis(data) {
     document.getElementById("kpi-total-ocs").textContent   = data.total_ordenes;
     document.getElementById("kpi-agrupaciones").textContent = data.total_agrupaciones;
@@ -78,13 +71,11 @@ function renderKpis(data) {
     document.getElementById("kpi-valor").textContent       = fmtMoney(data.valor_declarado_total);
 }
 
-/* ─────────────────────────────────────────────────────
-   # renderGraficos — 4 charts con dark theme
-   Usa Chart.defaults globales para aplicar el tema oscuro
-   a todos los ejes, labels y grid lines.
-   ───────────────────────────────────────────────────── */
+/* renderGraficos: dibuja los 4 gráficos
+   Con Chart.defaults se aplican los mismos colores y fuente
+   a los ejes, etiquetas y líneas de todos los gráficos. */
 function renderGraficos(data) {
-    // === Aplicar light theme global a Chart.js ===
+    // Estilo general de Chart.js
     Chart.defaults.color          = "#888888";
     Chart.defaults.borderColor    = "#e5e5e5";
     Chart.defaults.font.family    = "'Inter', system-ui, sans-serif";
@@ -97,23 +88,23 @@ function renderGraficos(data) {
         if (ag.ordenes) ordenes.push(...ag.ordenes);
     });
 
-    // Destruir instancias previas para evitar bugs de redibujado
+    // Se destruyen los gráficos anteriores para que no se dibujen encima
     if (window._charts) {
         window._charts.forEach(c => c.destroy());
     }
     window._charts = [];
 
-    // ── GRÁFICO 1: Distribución por Estado (Doughnut) ──
+    // Gráfico 1: distribución por estado (dona)
     const estadosLabels     = data.por_estado.map(e => e.nombre);
     const estadosCantidades = data.por_estado.map(e => e.cantidad);
     const estadosColores    = [
-        "#6366f1",  // CREACION              — acento indigo
-        "#3b82f6",  // CEDI_ORIGEN           — azul
-        "#8b5cf6",  // TRANSPORTE_INTL       — violeta
-        "#f59e0b",  // TRANSPORTE_NACIONAL   — ámbar
-        "#22c55e",  // PROCESAMIENTO_CEDI    — verde
-        "#14b8a6",  // TRANSPORTE_FINAL      — teal
-        "#16a34a",  // ENTREGADO             — verde intenso
+        "#6366f1",  // CREACION
+        "#3b82f6",  // CEDI_ORIGEN
+        "#8b5cf6",  // TRANSPORTE_INTERNACIONAL
+        "#f59e0b",  // TRANSPORTE_CEDI_NACIONAL
+        "#22c55e",  // PROCESAMIENTO_CEDI
+        "#14b8a6",  // TRANSPORTE_FINAL
+        "#16a34a",  // ENTREGADO
     ];
 
     const ctxEstados = document.getElementById("chart-estados").getContext("2d");
@@ -156,7 +147,7 @@ function renderGraficos(data) {
         }
     }));
 
-    // === Procesar datos para charts 2, 3 y 4 ===
+    // Datos para los gráficos 2, 3 y 4
     const bySupplier  = {};
     const byCity      = {};
     const transitByS  = {};
@@ -180,7 +171,7 @@ function renderGraficos(data) {
         avgTransit[p] = Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10;
     });
 
-    // Opciones base para bar charts oscuros
+    // Opciones comunes de los gráficos de barras
     const darkBarOpts = (xLabel = "") => ({
         responsive: true,
         maintainAspectRatio: false,
@@ -202,7 +193,7 @@ function renderGraficos(data) {
         }
     });
 
-    // ── GRÁFICO 2: Órdenes por Proveedor ──
+    // Gráfico 2: órdenes por proveedor
     const supNames  = Object.keys(bySupplier);
     const supCounts = Object.values(bySupplier);
     const ctxProv   = document.getElementById("chart-proveedores").getContext("2d");
@@ -221,7 +212,7 @@ function renderGraficos(data) {
         options: darkBarOpts()
     }));
 
-    // ── GRÁFICO 3: Tiempos promedio por Proveedor ──
+    // Gráfico 3: tiempo promedio por proveedor
     const tLabels = Object.keys(avgTransit);
     const tValues = Object.values(avgTransit);
     const ctxTiempos = document.getElementById("chart-tiempos").getContext("2d");
@@ -240,7 +231,7 @@ function renderGraficos(data) {
         options: darkBarOpts("días")
     }));
 
-    // ── GRÁFICO 4: Órdenes por Ciudad (horizontal) ──
+    // Gráfico 4: órdenes por ciudad (barras horizontales)
     const cityNames  = Object.keys(byCity);
     const cityCounts = Object.values(byCity);
     const ctxCiudades = document.getElementById("chart-ciudades").getContext("2d");
@@ -263,10 +254,8 @@ function renderGraficos(data) {
     }));
 }
 
-/* ─────────────────────────────────────────────────────
-   # renderAgrupaciones — lista de grupos con tabla de OCs
-   Genera HTML para cada agrupación con su tabla interna.
-   ───────────────────────────────────────────────────── */
+/* renderAgrupaciones: lista de grupos con tabla de OCs
+   Genera HTML para cada agrupación con su tabla interna. */
 function renderAgrupaciones(agrupaciones) {
     const container = document.getElementById("agrupaciones-container");
 
@@ -349,9 +338,7 @@ function renderAgrupaciones(agrupaciones) {
     }).join("");
 }
 
-/* ─────────────────────────────────────────────────────
-   HELPERS — formato y semáforo
-   ───────────────────────────────────────────────────── */
+/* HELPERS: formato y semáforo */
 function fmtMoney(n) {
     return new Intl.NumberFormat("es-CO", {
         style: "currency", currency: "COP", maximumFractionDigits: 0

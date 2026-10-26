@@ -1,4 +1,4 @@
-"""Cuadro general — resumen de OCs y agrupaciones."""
+"""Cuadro general: resumen de OCs y agrupaciones."""
 
 from sqlalchemy.orm import Session, joinedload
 

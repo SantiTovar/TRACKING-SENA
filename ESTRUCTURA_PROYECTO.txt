@@ -56,8 +56,8 @@ TRACKING SENA/
 ├── frontend/                         # CAPA VISTA (HTML puro + Bootstrap 5)
 │   ├── index.html                    # Página de inicio / navegación (pública)
 │   ├── login.html                    # Inicio de sesión (pública)
-│   ├── admin.html                    # Panel administrador 🔒 (OC, catálogos, tránsito, escaneo)
-│   ├── dashboard.html                # Cuadro general 🔒 (KPIs, gráficos, agrupaciones, carga Excel)
+│   ├── admin.html                    # Panel administrador, requiere sesión (OC, catálogos, tránsito, escaneo)
+│   ├── dashboard.html                # Cuadro general, requiere sesión (KPIs, gráficos, agrupaciones, carga Excel)
 │   ├── tracking.html                 # Línea de tiempo de seguimiento (pública a propósito)
 │   ├── css/
 │   │   ├── styles.css

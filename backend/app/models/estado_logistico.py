@@ -1,4 +1,4 @@
-"""Modelo Estado Logístico — catálogo referencial de hitos válidos."""
+"""Modelo Estado Logístico: catálogo de los hitos válidos."""
 
 from sqlalchemy import SmallInteger, String, Text
 from sqlalchemy.orm import Mapped, mapped_column

@@ -12,6 +12,6 @@ Se eliminó el campo `usuario` de las peticiones. Las rutas toman el autor de `g
 Además, el endpoint público de tracking ya no expone qué cuenta interna registró cada hito.
 
 ## Consecuencias
-- ✅ El historial es una auditoría confiable: el autor no lo controla el cliente.
-- ✅ Cubierto por `test_historial_registra_al_usuario_de_la_sesion` y `test_timeline_publico_no_expone_usuarios_internos`.
-- ℹ️ Si un cliente sigue enviando `usuario`, Pydantic lo ignora, así que no se rompen integraciones anteriores.
+- **A favor:** El historial es una auditoría confiable: el autor no lo controla el cliente.
+- **A favor:** Cubierto por `test_historial_registra_al_usuario_de_la_sesion` y `test_timeline_publico_no_expone_usuarios_internos`.
+- **Nota:** Si un cliente sigue enviando `usuario`, Pydantic lo ignora, así que no se rompen integraciones anteriores.

@@ -19,8 +19,8 @@ Usar **PostgreSQL en todos los ambientes**: desarrollo, pruebas automatizadas y 
 | SQLite en todos los ambientes | No es adecuado para concurrencia ni para un despliegue en la nube |
 
 ## Consecuencias
-- ✅ Paridad entre desarrollo y producción (principio *dev/prod parity* de *The Twelve-Factor App*).
-- ✅ Las restricciones de integridad (FK, UNIQUE) se prueban en el mismo motor que las aplica en producción.
-- ⚠️ Desarrollar y probar requiere PostgreSQL instalado (ver [`../entorno/instalacion_postgresql_windows.md`](../entorno/instalacion_postgresql_windows.md)).
-- ⚠️ El esquema se debe versionar con migraciones (Alembic), no con `create_all`.
-- ✅ Implementado el 2026-10-21: se retiró el código específico de SQLite y las pruebas corren contra `tracking_sena_test` (`backend/tests/conftest.py`), con una verificación que impide ejecutarlas sobre la base de la aplicación.
+- **A favor:** Paridad entre desarrollo y producción (principio *dev/prod parity* de *The Twelve-Factor App*).
+- **A favor:** Las restricciones de integridad (FK, UNIQUE) se prueban en el mismo motor que las aplica en producción.
+- **En contra:** Desarrollar y probar requiere PostgreSQL instalado (ver [`../entorno/instalacion_postgresql_windows.md`](../entorno/instalacion_postgresql_windows.md)).
+- **En contra:** El esquema se debe versionar con migraciones (Alembic), no con `create_all`.
+- **A favor:** Implementado el 2026-10-21: se retiró el código específico de SQLite y las pruebas corren contra `tracking_sena_test` (`backend/tests/conftest.py`), con una verificación que impide ejecutarlas sobre la base de la aplicación.

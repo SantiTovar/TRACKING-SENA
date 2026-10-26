@@ -14,6 +14,6 @@ La aplicación se conecta con el rol `trackoc_app`, que:
 El superusuario `postgres` queda reservado para tareas de administración: instalación, respaldos y creación de roles.
 
 ## Consecuencias
-- ✅ Aplica el principio de mínimo privilegio (OWASP).
-- ✅ Es el mismo modelo que se usará en Cloud SQL, con un usuario de aplicación distinto del administrador.
-- ℹ️ Las contraseñas de ambos roles se generaron aleatoriamente y se guardan fuera del repositorio (ver la guía de instalación).
+- **A favor:** Aplica el principio de mínimo privilegio (OWASP).
+- **A favor:** Es el mismo modelo que se usará en Cloud SQL, con un usuario de aplicación distinto del administrador.
+- **Nota:** Las contraseñas de ambos roles se generaron aleatoriamente y se guardan fuera del repositorio (ver la guía de instalación).

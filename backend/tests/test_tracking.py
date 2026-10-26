@@ -352,7 +352,7 @@ def _subir_excel(client: TestClient, filas: list[list]) -> "httpx.Response":
 
 
 class TestRegresiones:
-    """Bugs encontrados en la revisión de arquitectura; cada prueba evita que vuelvan."""
+    """Pruebas de regresión de errores ya corregidos."""
 
     def test_duplicado_en_minusculas_devuelve_409_y_no_500(self, client):
         _crear_oc(client, "OC-CASE-001")

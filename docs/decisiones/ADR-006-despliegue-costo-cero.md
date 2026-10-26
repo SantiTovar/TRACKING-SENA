@@ -44,9 +44,9 @@ Google exige vincular una cuenta de facturación incluso para usar solo la capa 
 6. **No se activa ningún servicio sin capa gratuita:** ni Cloud SQL, ni balanceadores, ni IPs estáticas.
 
 ## Consecuencias
-- ✅ Costo esperado: **0**. El tráfico de un proyecto académico está varios órdenes de magnitud por debajo de los límites.
-- ✅ PostgreSQL en todos los ambientes, como exige [ADR-001](ADR-001-postgresql-unico-motor.md).
-- ✅ HTTPS automático en la URL de Cloud Run.
-- ⚠️ **Arranque en frío:** con 0 instancias mínimas, la primera visita después de un rato tarda unos segundos. Neon también suspende la base tras 5 minutos sin uso (alrededor de 1 s para despertar). Antes de la demo se abre la app una vez para "calentarla".
-- ⚠️ La base de producción vive fuera de Google Cloud (Neon). La latencia entre regiones de Estados Unidos es baja, pero existe.
-- ⚠️ Si algún día se supera la capa gratuita, Google cobra la diferencia a la cuenta "Pago de Firebase". Las alertas de presupuesto lo avisan desde COP 40.
+- **A favor:** Costo esperado: **0**. El tráfico de un proyecto académico está varios órdenes de magnitud por debajo de los límites.
+- **A favor:** PostgreSQL en todos los ambientes, como exige [ADR-001](ADR-001-postgresql-unico-motor.md).
+- **A favor:** HTTPS automático en la URL de Cloud Run.
+- **En contra:** **Arranque en frío:** con 0 instancias mínimas, la primera visita después de un rato tarda unos segundos. Neon también suspende la base tras 5 minutos sin uso (alrededor de 1 s para despertar). Antes de la demo se abre la app una vez para "calentarla".
+- **En contra:** La base de producción vive fuera de Google Cloud (Neon). La latencia entre regiones de Estados Unidos es baja, pero existe.
+- **En contra:** Si algún día se supera la capa gratuita, Google cobra la diferencia a la cuenta "Pago de Firebase". Las alertas de presupuesto lo avisan desde COP 40.

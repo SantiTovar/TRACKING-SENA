@@ -1,8 +1,7 @@
-"""Limitador de intentos en memoria — protege /api/auth/login de fuerza bruta.
+"""Limitador de intentos de login en memoria, contra ataques de fuerza bruta.
 
-Es intencionalmente simple (sin Redis ni almacenamiento externo): suficiente
-para una app de un solo proceso. Si se despliega con varios workers/procesos,
-cada uno llevaría su propio conteo — limitación aceptada y documentada.
+No usa Redis ni otro almacenamiento externo porque la app corre en un solo
+proceso. Si se ejecutara con varios workers, cada uno tendría su propio conteo.
 """
 
 import time

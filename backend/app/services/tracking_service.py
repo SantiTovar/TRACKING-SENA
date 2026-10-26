@@ -131,8 +131,8 @@ class TrackingService:
         datos: OrdenCompraCreate,
         usuario: str = "sistema",
     ) -> OrdenCompraOut:
-        # Se normaliza ANTES de comparar: si no, "oc-001" pasaba el chequeo
-        # contra "OC-001" ya guardada y reventaba en la restricción UNIQUE (500).
+        # Primero se normaliza el número para que "oc-001" y "OC-001" se
+        # detecten como la misma OC.
         numero_oc = normalizar_numero_oc(datos.numero_oc)
         if self.db.query(OrdenCompra).filter_by(numero_oc=numero_oc).first():
             raise HTTPException(

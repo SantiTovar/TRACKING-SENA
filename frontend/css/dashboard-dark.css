@@ -1,11 +1,7 @@
-/* ============================================================
-   TrackOC Dashboard — Dark Edition
-   Inspiration: Linear.app, Vercel Dashboard, Stripe Docs
-   Accent: #6366f1 (indigo) — único color de acento
-   Tipografía: Inter 300 / 600 únicamente
-   ============================================================
+/* Estilos del cuadro general (dashboard.html).
+   Color de acento: #6366f1. Fuente: Inter 300 y 600.
 
-   ÍNDICE:
+   Secciones:
    # 1.  Variables globales
    # 2.  Reset y base
    # 3.  Navbar
@@ -23,25 +19,23 @@
    # 15. Alertas del sistema
    # 16. Footer
    # 17. Responsive
-   ============================================================ */
+*/
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;600&display=swap');
 
-/* ═══════════════════════════════════════════════════
-   # 1. VARIABLES GLOBALES
+/* 1. VARIABLES GLOBALES
    Cambia --accent para cambiar el color de acento.
-   Cambia --bg para cambiar el fondo de la app.
-   ═══════════════════════════════════════════════════ */
+   Cambia --bg para cambiar el fondo de la app. */
 :root {
-    --bg:           #f7f7f7;   /* fondo general — gris muy claro */
-    --bg-raised:    #ffffff;   /* superficies elevadas — blanco */
+    --bg:           #f7f7f7;   /* fondo general, gris muy claro */
+    --bg-raised:    #ffffff;   /* tarjetas y superficies, blanco */
     --bg-hover:     #efefef;   /* hover en filas de tabla */
     --border:       #e0e0e0;   /* borde principal */
     --border-sub:   #ebebeb;   /* borde secundario (separadores internos) */
     --text:         #111111;   /* texto principal */
     --text-sub:     #777777;   /* texto secundario */
     --text-muted:   #c8c8c8;   /* texto muy atenuado */
-    --accent:       #6366f1;   /* Único color de acento — indigo */
+    --accent:       #6366f1;   /* color de acento */
     --accent-dim:   rgba(99, 102, 241, 0.08);
     --danger:       #ef4444;
     --warning:      #f59e0b;
@@ -49,10 +43,8 @@
     --font: 'Inter', -apple-system, 'Helvetica Neue', sans-serif;
 }
 
-/* ═══════════════════════════════════════════════════
-   # 2. RESET Y BASE
-   Fondo: #0f0f0f. Texto: #e8e8e8. Peso: 300 (light).
-   ═══════════════════════════════════════════════════ */
+/* 2. RESET Y BASE
+   Fondo: #0f0f0f. Texto: #e8e8e8. Peso: 300 (light). */
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
@@ -75,11 +67,9 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* ═══════════════════════════════════════════════════
-   # 3. NAVBAR
+/* 3. NAVBAR
    Barra superior sticky. 48px de altura.
-   Para cambiar el color del fondo: edita background.
-   ═══════════════════════════════════════════════════ */
+   Para cambiar el color del fondo: edita background. */
 .dash-nav {
     position: sticky;
     top: 0;
@@ -135,10 +125,8 @@ body {
     font-weight: 600;
 }
 
-/* ═══════════════════════════════════════════════════
-   # 4. LAYOUT PRINCIPAL
-   Contenedor max-width centrado con padding generoso.
-   ═══════════════════════════════════════════════════ */
+/* 4. LAYOUT PRINCIPAL
+   Contenedor max-width centrado con padding generoso. */
 .dash-main {
     flex: 1;
     max-width: 1400px;
@@ -147,11 +135,9 @@ body {
     padding: 3rem 2rem 6rem;
 }
 
-/* ═══════════════════════════════════════════════════
-   # 5. ENCABEZADO DE PÁGINA
+/* 5. ENCABEZADO DE PÁGINA
    Título grande + subtítulo pequeño. Todo a la izquierda.
-   Para cambiar el título: edita el HTML → .page-eyebrow y .page-title
-   ═══════════════════════════════════════════════════ */
+   Para cambiar el título: edita el HTML → .page-eyebrow y .page-title */
 .page-header {
     margin-bottom: 3rem;
     padding-bottom: 2rem;
@@ -175,13 +161,11 @@ body {
     color: var(--text);
 }
 
-/* ═══════════════════════════════════════════════════
-   # 6. ÁREA KPI — ASIMÉTRICA (3 zonas)
+/* 6. ÁREA KPI: ASIMÉTRICA (3 zonas)
    Zona 1: número hero grande (izquierda, ancho fijo)
    Zona 2: lista de métricas secundarias (centro, flexible)
    Zona 3: bloque de valor monetario (derecha)
-   Separadas solo con border-right: 1px solid var(--border)
-   ═══════════════════════════════════════════════════ */
+   Separadas solo con border-right: 1px solid var(--border) */
 .kpi-area {
     display: grid;
     grid-template-columns: 240px 1fr 220px;
@@ -274,12 +258,10 @@ body {
     color: var(--text-sub);
 }
 
-/* ═══════════════════════════════════════════════════
-   # 7. GRID DE GRÁFICOS — 60/40 asimétrico
+/* 7. GRID DE GRÁFICOS: 60/40 asimétrico
    Izquierda: gráfico doughnut grande (distribución por estado)
    Derecha: 3 gráficos de barras apilados verticalmente
-   Sin border-radius. Solo bordes 1px.
-   ═══════════════════════════════════════════════════ */
+   Sin border-radius. Solo bordes 1px. */
 .charts-grid {
     display: grid;
     grid-template-columns: 1fr 320px;
@@ -321,10 +303,8 @@ body {
     margin-bottom: 1rem;
 }
 
-/* ═══════════════════════════════════════════════════
-   # 8. ÁREA DE CARGA EXCEL
-   Layout 2 columnas: zona de drop | resultado
-   ═══════════════════════════════════════════════════ */
+/* 8. ÁREA DE CARGA EXCEL
+   Layout 2 columnas: zona de drop | resultado */
 .upload-area {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -403,10 +383,8 @@ body {
     display: none;
 }
 
-/* ═══════════════════════════════════════════════════
-   # 9. SECCIÓN DE ÓRDENES POR AGRUPACIÓN
-   Lista de grupos con tabla de OCs por cada grupo.
-   ═══════════════════════════════════════════════════ */
+/* 9. SECCIÓN DE ÓRDENES POR AGRUPACIÓN
+   Lista de grupos con tabla de OCs por cada grupo. */
 .orders-section {
     border: 1px solid var(--border);
 }
@@ -491,11 +469,9 @@ body {
     font-weight: 300;
 }
 
-/* ═══════════════════════════════════════════════════
-   # 10. TABLA DE ÓRDENES
+/* 10. TABLA DE ÓRDENES
    Sin border-radius. Filas con hover sutil.
-   oc-num: código en monospace + color acento.
-   ═══════════════════════════════════════════════════ */
+   oc-num: código en monospace + color acento. */
 .dash-table {
     width: 100%;
     border-collapse: collapse;
@@ -550,16 +526,14 @@ body {
     margin-top: 1px;
 }
 
-/* ═══════════════════════════════════════════════════
-   # 11. STATUS CHIPS — SEMÁFORO DE ENTREGAS
+/* 11. STATUS CHIPS: SEMÁFORO DE ENTREGAS
    Pastillas solo con borde y texto, sin fondo.
    Para cambiar colores: edita el valor del border-color y color.
    .chip-proceso   → indigo (acento)
    .chip-riesgo    → ámbar
    .chip-retrasado → rojo
    .chip-entregado → verde
-   .chip-cancelado → gris
-   ═══════════════════════════════════════════════════ */
+   .chip-cancelado → gris */
 .status-chip {
     display: inline-block;
     font-size: 10px;
@@ -584,11 +558,9 @@ body {
     margin-top: 3px;
 }
 
-/* ═══════════════════════════════════════════════════
-   # 12. BARRA DE PROGRESO
+/* 12. BARRA DE PROGRESO
    Línea delgada de 2px. Color: acento.
-   Para aumentar el grosor: cambia height.
-   ═══════════════════════════════════════════════════ */
+   Para aumentar el grosor: cambia height. */
 .prog-wrap {
     height: 2px;
     background: var(--border);
@@ -608,12 +580,10 @@ body {
     color: var(--text-sub);
 }
 
-/* ═══════════════════════════════════════════════════
-   # 13. BOTONES
+/* 13. BOTONES
    .btn-primary → fondo sólido acento (sin gradiente)
    .btn-ghost   → sin fondo, solo borde
-   Sin border-radius (0px).
-   ═══════════════════════════════════════════════════ */
+   Sin border-radius (0px). */
 .btn-primary {
     display: inline-flex;
     align-items: center;
@@ -657,10 +627,8 @@ body {
     border-color: var(--text-sub);
 }
 
-/* ═══════════════════════════════════════════════════
-   # 14. INPUTS Y FORMULARIOS
-   Fondo oscuro, borde sutil. Focus → color acento.
-   ═══════════════════════════════════════════════════ */
+/* 14. INPUTS Y FORMULARIOS
+   Fondo oscuro, borde sutil. Focus → color acento. */
 .field-label {
     font-size: 11px;
     font-weight: 300;
@@ -673,10 +641,8 @@ body {
 
 input[type="file"] { display: none; }
 
-/* ═══════════════════════════════════════════════════
-   # 15. ALERTAS DEL SISTEMA
-   Mensajes de éxito/error/advertencia.
-   ═══════════════════════════════════════════════════ */
+/* 15. ALERTAS DEL SISTEMA
+   Mensajes de éxito/error/advertencia. */
 .dash-alert {
     padding: 0.75rem 1rem;
     font-size: 13px;
@@ -725,10 +691,8 @@ input[type="file"] { display: none; }
     color: var(--text-sub);
 }
 
-/* ═══════════════════════════════════════════════════
-   # 16. FOOTER
-   Pie de página minimal.
-   ═══════════════════════════════════════════════════ */
+/* 16. FOOTER
+   Pie de página minimal. */
 .dash-footer {
     padding: 1.5rem 2rem;
     border-top: 1px solid var(--border);
@@ -738,10 +702,8 @@ input[type="file"] { display: none; }
     letter-spacing: 0.05em;
 }
 
-/* ═══════════════════════════════════════════════════
-   # 17. RESPONSIVE — pantallas pequeñas
-   Stack everything vertically below 900px.
-   ═══════════════════════════════════════════════════ */
+/* 17. RESPONSIVE: pantallas pequeñas
+   Stack everything vertically below 900px. */
 @media (max-width: 900px) {
     .dash-main { padding: 2rem 1rem 4rem; }
 
