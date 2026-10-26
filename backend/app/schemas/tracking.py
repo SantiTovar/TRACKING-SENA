@@ -52,6 +52,7 @@ class EscaneoRequest(BaseModel):
     numero_oc: str = Field(..., min_length=3, max_length=30)
     punto_escaneo: str = "CEDI"
     observaciones: str | None = None
+    usuario: str | None = None
 
 
 class EscaneoResponse(BaseModel):
@@ -76,6 +77,7 @@ class OrdenCompraCreate(BaseModel):
 
 class EstadoUpdate(BaseModel):
     observaciones: str | None = None
+    usuario: str = "admin"
 
 
 class HistorialOut(BaseModel):
@@ -130,8 +132,6 @@ class OrdenResumenOut(BaseModel):
     agrupacion_codigo: str | None = None
     dias_transito_estimado: int | None = None
     fecha_entrega_estimada: date | None = None
-    semaforo: str = "proceso"  # entregado | retrasado | riesgo | proceso
-    progreso: int = 0  # % de avance en el flujo de hitos
 
     model_config = {"from_attributes": True}
 
@@ -152,7 +152,5 @@ class TrackingTimelineOut(BaseModel):
     fecha_creacion: date
     dias_transito_estimado: int | None = None
     fecha_entrega_estimada: date | None = None
-    semaforo: str = "proceso"  # entregado | retrasado | riesgo | proceso
-    progreso: int = 0  # % de avance en el flujo de hitos
     hitos: list[dict]
     historial: list[HistorialOut]

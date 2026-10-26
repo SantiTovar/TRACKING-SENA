@@ -48,23 +48,23 @@ def listar_ordenes(
 def crear_orden(
     datos: OrdenCompraCreate,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_user),
+    _usuario: Usuario = Depends(get_current_user),
 ):
-    return TrackingService(db).crear_orden(datos, usuario=usuario.username)
+    return TrackingService(db).crear_orden(datos)
 
 
 @router.post("/escaneo", response_model=EscaneoResponse)
 def registrar_escaneo(
     body: EscaneoRequest,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_user),
+    _usuario: Usuario = Depends(get_current_user),
 ):
     """Actualiza tracking al leer el código de barras de la OC en un punto logístico."""
     return TrackingService(db).registrar_escaneo(
         body.numero_oc,
         punto_escaneo=body.punto_escaneo,
         observaciones=body.observaciones,
-        usuario=usuario.username,
+        usuario=body.usuario,
     )
 
 
@@ -97,12 +97,10 @@ def avanzar_estado(
     orden_id: int,
     body: EstadoUpdate,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_user),
+    _usuario: Usuario = Depends(get_current_user),
 ):
-    # El autor del hito es siempre el usuario de la sesión, nunca un valor
-    # enviado por el cliente: así el historial sirve como auditoría real.
     return TrackingService(db).avanzar_estado(
         orden_id,
         observaciones=body.observaciones,
-        usuario=usuario.username,
+        usuario=body.usuario,
     )

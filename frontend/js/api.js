@@ -13,23 +13,6 @@ function escapeHtml(value) {
 }
 
 /**
- * Presentación del semáforo de entrega. La regla (qué OC está retrasada,
- * en riesgo, etc.) la calcula el backend en `app/services/semaforo.py`;
- * aquí solo se traduce el código que llega en `semaforo` a texto e ícono.
- */
-const SEMAFORO = {
-    entregado: { label: "Entregado", icon: "🟢" },
-    retrasado: { label: "Retrasado", icon: "🔴" },
-    riesgo: { label: "Riesgo de retraso", icon: "🟡" },
-    proceso: { label: "En proceso", icon: "🔵" },
-};
-
-function semaforoInfo(codigo) {
-    const info = SEMAFORO[codigo] || SEMAFORO.proceso;
-    return { ...info, css: SEMAFORO[codigo] ? codigo : "proceso" };
-}
-
-/**
  * Cliente HTTP compartido para consumir la API REST.
  */
 const API = {
@@ -37,13 +20,9 @@ const API = {
 
     async request(path, options = {}) {
         const url = `${this.baseUrl}${path}`;
-        const esFormulario = options.body instanceof FormData;
         const config = {
+            headers: { "Content-Type": "application/json", ...options.headers },
             ...options,
-            // Con FormData el navegador pone el Content-Type (multipart + boundary).
-            headers: esFormulario
-                ? { ...options.headers }
-                : { "Content-Type": "application/json", ...options.headers },
         };
 
         const response = await fetch(url, config);
@@ -53,14 +32,6 @@ const API = {
             data = await response.json();
         } catch {
             data = null;
-        }
-
-        // Sesión expirada en una página protegida: volver al login en vez de
-        // mostrar "No autenticado" en cada alerta. Login/me manejan su propio 401.
-        if (response.status === 401 && window.AUTH_READY && !path.startsWith("/api/auth/")) {
-            const destino = encodeURIComponent(location.pathname + location.search);
-            location.href = `login.html?next=${destino}`;
-            return new Promise(() => {});
         }
 
         if (!response.ok) {
@@ -115,9 +86,15 @@ const API = {
     getDashboard: () => API.get("/api/dashboard/resumen"),
     getAgrupaciones: () => API.get("/api/dashboard/agrupaciones"),
     crearAgrupacion: (payload) => API.post("/api/dashboard/agrupaciones", payload),
-    cargarExcel: (file) => {
+    cargarExcel: async (file) => {
         const formData = new FormData();
         formData.append("archivo", file);
-        return API.request("/api/dashboard/carga-excel", { method: "POST", body: formData });
+        const response = await fetch(`${API.baseUrl}/api/dashboard/carga-excel`, {
+            method: "POST",
+            body: formData,
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Error al importar");
+        return data;
     },
 };

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escaneo de Orden de Compra — TrackOC</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #f5f9f6; margin: 0; padding: 40px 16px; }
+  .card { max-width: 480px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 32px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+  h1 { color: #1a5d3a; font-size: 1.4rem; margin-top: 0; }
+  label { display: block; margin: 16px 0 6px; font-weight: 600; color: #1f2a24; }
+  input, select, textarea {
+    width: 100%; padding: 10px; border: 1px solid #cfd8d2; border-radius: 6px; font-size: 1rem;
+    box-sizing: border-box;
+  }
+  button {
+    margin-top: 20px; width: 100%; padding: 12px; background: #1a5d3a; color: white; border: none;
+    border-radius: 6px; font-size: 1rem; cursor: pointer;
+  }
+  button:hover { background: #144a2e; }
+  .mensaje { padding: 14px; border-radius: 8px; margin-bottom: 18px; font-size: 0.95rem; }
+  .mensaje.ok { background: #e6f4ea; color: #1a5d3a; border: 1px solid #b7ddc4; }
+  .mensaje.error { background: #fdecea; color: #a33; border: 1px solid #f3b8b3; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>📦 Registrar escaneo de Orden de Compra</h1>
+
+    {% if error %}
+      <div class="mensaje error">{{ error }}</div>
+    {% endif %}
+    {% if resultado %}
+      <div class="mensaje ok">
+        OC <strong>{{ resultado.numero_oc }}</strong> avanzó de
+        <strong>{{ resultado.estado_anterior }}</strong> a
+        <strong>{{ resultado.nombre_estado_actual }}</strong>.
+      </div>
+    {% endif %}
+
+    <form method="post" action="/web/escaneo">
+      <label for="numero_oc">Número de OC</label>
+      <input type="text" id="numero_oc" name="numero_oc" placeholder="OC-1001" required
+             value="{{ numero_oc or '' }}">
+
+      <label for="punto_escaneo">Punto de escaneo</label>
+      <select id="punto_escaneo" name="punto_escaneo">
+        <option value="CEDI" {% if punto_escaneo == "CEDI" %}selected{% endif %}>CEDI</option>
+        <option value="PUERTO" {% if punto_escaneo == "PUERTO" %}selected{% endif %}>Puerto</option>
+        <option value="TIENDA" {% if punto_escaneo == "TIENDA" %}selected{% endif %}>Tienda destino</option>
+      </select>
+
+      <label for="observaciones">Observaciones (opcional)</label>
+      <textarea id="observaciones" name="observaciones" rows="2">{{ observaciones or '' }}</textarea>
+
+      <button type="submit">Registrar escaneo</button>
+    </form>
+  </div>
+</body>
+</html>

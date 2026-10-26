@@ -1,132 +1,156 @@
-# Tracking Logístico OC Empresariales
+# Sistema de Tracking Logístico de Órdenes de Compra
 
-TrackOC es una aplicación web para hacer seguimiento a las órdenes de compra (OC) de una empresa, desde que se crean con el proveedor hasta que llegan a la tienda de destino. Cada orden pasa por siete hitos logísticos y en cada cambio de estado queda registrado quién lo hizo y cuándo.
+Proyecto de desarrollo para la gestión y trazabilidad de órdenes de compra (OC) empresariales, permitiendo realizar el seguimiento secuencial desde el despacho en el proveedor hasta la entrega en la tienda física de destino.
 
-## Tecnologías
+---
 
-| Capa | Tecnología |
-|------|------------|
-| Backend | Python 3.11+ con FastAPI |
-| Frontend | HTML5, CSS3, Bootstrap 5 y JavaScript sin frameworks |
-| Base de datos | PostgreSQL con SQLAlchemy |
-| Pruebas | pytest y httpx |
+## Tecnologías utilizadas
 
-## Documentación
+- **Backend:** Python 3.11+ con FastAPI
+- **Base de datos:** PostgreSQL / SQLite (soporte dual con SQLAlchemy ORM)
+- **Frontend:** HTML5, CSS3, Bootstrap 5 y JavaScript (Vanilla)
+- **Autenticación:** Sesiones basadas en JWT y cookies seguras HttpOnly
+- **Pruebas:** pytest y HTTPX
 
-En [`docs/README.md`](docs/README.md) está el índice de la documentación: la bitácora de desarrollo, las decisiones de arquitectura (ADR) y las guías para preparar el entorno. El árbol completo de carpetas está en `ESTRUCTURA_PROYECTO.txt`.
+---
 
-## Requisitos
+## Estructura del proyecto
 
-- Python 3.11 o superior
-- PostgreSQL 18. Los pasos de instalación en Windows están en [`docs/entorno/instalacion_postgresql_windows.md`](docs/entorno/instalacion_postgresql_windows.md).
+```text
+TRACKING_SENA_HUMANIZADO/
+├── backend/
+│   ├── app/
+│   │   ├── models/         # Modelos de base de datos (SQLAlchemy)
+│   │   ├── routes/         # Controladores de la API REST
+│   │   ├── schemas/        # Validaciones de entrada/salida (Pydantic)
+│   │   ├── services/       # Lógica de negocio del flujo logístico
+│   │   ├── config.py       # Configuración y variables de entorno
+│   │   ├── database.py     # Conexión y sesión de base de datos
+│   │   ├── main.py         # Punto de inicio de la aplicación FastAPI
+│   │   ├── migrate.py      # Ajustes de esquema para desarrollo
+│   │   ├── rate_limit.py   # Control de intentos de inicio de sesión
+│   │   ├── security.py     # Funciones de hash de claves y tokens JWT
+│   │   └── seed.py         # Carga de datos iniciales (catálogos y admin)
+│   ├── templates/          # Vistas renderizadas del servidor (Jinja2)
+│   ├── tests/              # Pruebas unitarias
+│   └── pytest.ini          # Configuración de pytest
+├── database/
+│   └── init.sql            # Script SQL de creación de tablas
+├── frontend/
+│   ├── css/                # Hojas de estilo personalizadas
+│   ├── js/                 # Lógica del cliente y consumo de API
+│   ├── admin.html          # Panel administrativo de catálogos y órdenes
+│   ├── dashboard.html      # Cuadro general de control y reportes
+│   ├── index.html          # Página principal
+│   ├── login.html          # Inicio de sesión
+│   └── tracking.html       # Consulta pública de línea de tiempo
+├── .env.example            # Plantilla de variables de entorno
+├── requirements.txt        # Dependencias de Python
+└── README.md
+```
 
-## Instalación
+---
+
+## Requisitos previos
+
+- Python 3.11 o superior instalado.
+- PostgreSQL 14+ (opcional; por defecto puede funcionar con SQLite en desarrollo).
+
+---
+
+## Instalación y puesta en marcha
+
+### 1. Clonar o descargar el proyecto y entrar a la carpeta
 
 ```bash
-# 1. Crear y activar el entorno virtual
+cd TRACKING_SENA_HUMANIZADO
+```
+
+### 2. Crear y activar el entorno virtual
+
+En Windows:
+```bash
 python -m venv venv
-venv\Scripts\activate        # Windows
-# source venv/bin/activate   # Linux/Mac
+venv\Scripts\activate
+```
 
-# 2. Instalar las dependencias (incluye las de pruebas)
-pip install -r requirements-dev.txt
+En Linux / macOS:
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
 
-# 3. Crear el archivo de variables de entorno
+### 3. Instalar librerías requeridas
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configurar variables de entorno
+
+Copia la plantilla `.env.example` a un nuevo archivo `.env`:
+```bash
 copy .env.example .env
-# Poner en DATABASE_URL las credenciales reales.
-# El .env no se sube al repositorio, ya está en .gitignore.
+```
 
-# 4. Crear la base de datos y cargar el script SQL
+Por defecto, la aplicación utiliza SQLite (`sqlite:///./tracking_sena.db`) para facilitar pruebas locales. Si deseas utilizar PostgreSQL, edita la variable `DATABASE_URL` en `.env`:
+```env
+DATABASE_URL=postgresql://postgres:tu_password@localhost:5432/tracking_sena
+```
+
+Si usas PostgreSQL, ejecuta primero el script SQL para inicializar la base de datos:
+```bash
 psql -U postgres -c "CREATE DATABASE tracking_sena;"
 psql -U postgres -d tracking_sena -f database/init.sql
 ```
 
-## Cómo ejecutarlo
+### 5. Iniciar el servidor
 
 ```bash
 cd backend
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Luego se abre **http://localhost:8000** en el navegador. Las páginas disponibles son:
+La aplicación estará accesible en: **http://localhost:8000**
 
-| Página | Para qué sirve | Requiere sesión |
-|--------|----------------|-----------------|
-| `/` | Página de inicio | No |
-| `/login.html` | Inicio de sesión | No |
-| `/dashboard.html` | Cuadro general: indicadores, gráficos, agrupaciones y carga masiva por Excel | Sí |
-| `/admin.html` | Panel de administración: órdenes, catálogos, tiempos de tránsito y escaneo | Sí |
-| `/tracking.html` | Consulta pública del estado de una orden | No |
-| `/docs` | Documentación de la API (Swagger) | No |
+---
 
-Si alguien entra a una página protegida sin haber iniciado sesión, la aplicación lo lleva al login.
+## Vistas del aplicativo
 
-La consulta de tracking es pública porque está pensada para que cualquier persona con el número de la OC pueda ver cómo va su pedido, igual que en la página de una transportadora.
+- **Inicio (`/` o `/index.html`):** Acceso rápido a las opciones de consulta y administración.
+- **Tracking (`/tracking.html`):** Módulo público donde clientes o tiendas consultan el avance de su OC con el número de pedido.
+- **Login (`/login.html`):** Formulario de acceso protegido contra intentos reiterados.
+- **Cuadro General (`/dashboard.html`):** Panel operativo con métricas de órdenes, gráficos de distribución y carga masiva por archivo Excel.
+- **Administración (`/admin.html`):** Gestión de catálogos (tiendas y proveedores), registro manual de órdenes y configuración de días estimados de tránsito.
+- **Documentación interactiva API (`/docs`):** Swagger UI generado automáticamente por FastAPI.
 
-### Usuario administrador
+> **Usuario inicial por defecto:**  
+> Al iniciar por primera vez, el sistema crea un usuario administrador inicial:
+> - **Usuario:** `admin`
+> - **Contraseña:** `cambiar123` (se recomienda actualizarla desde el panel de administración).
 
-La primera vez que arranca la aplicación, si no hay usuarios en la base de datos, se crea uno con los valores de `ADMIN_USERNAME` y `ADMIN_PASSWORD` del archivo `.env` (por defecto `admin` / `cambiar123`). Antes de publicar la aplicación hay que cambiar esa contraseña desde la pestaña "Cuenta" del panel de administración.
+---
 
-Para evitar ataques de fuerza bruta, el login se bloquea durante 15 minutos después de 5 intentos fallidos con la misma IP y el mismo usuario. La carga por Excel no acepta archivos de más de 5 MB ni de más de 5000 filas. El funcionamiento de la sesión está explicado en [ADR-005](docs/decisiones/ADR-005-jwt-en-cookie-httponly.md).
+## Flujo de estados logísticos
 
-**Nota:** las páginas cargan Bootstrap, Bootstrap Icons y Google Fonts desde internet (CDN). Sin conexión la aplicación sigue funcionando, pero se ve sin estilos ni íconos.
+Cada orden de compra recorre secuencialmente 6 hitos:
 
-## API REST
+1. **CREACION:** Registro de la orden en el sistema.
+2. **CEDI_ORIGEN:** Preparación y despacho desde el centro de distribución del proveedor.
+3. **TRANSPORTE_INTERNACIONAL:** Tránsito entre países (aplica para proveedores internacionales).
+4. **TRANSPORTE_CEDI_NACIONAL:** Llegada a aduana/puerto y traslado al centro nacional.
+5. **PROCESAMIENTO_CEDI:** Recepción, clasificación y preparación para última milla.
+6. **TRANSPORTE_FINAL:** Despacho y entrega efectiva en la tienda física de destino.
 
-| Método | Ruta | Descripción | Requiere sesión |
-|--------|------|-------------|-----------------|
-| POST | `/api/auth/login` | Inicia sesión y guarda el token en una cookie httpOnly | No |
-| POST | `/api/auth/logout` | Cierra la sesión | No |
-| GET | `/api/auth/me` | Devuelve el usuario que inició sesión | No |
-| POST | `/api/auth/cambiar-password` | Cambia la contraseña propia | Sí |
-| GET | `/api/ordenes` | Lista las órdenes | Sí |
-| POST | `/api/ordenes` | Crea una OC | Sí |
-| POST | `/api/ordenes/escaneo` | Registra un escaneo y avanza el estado según el número de OC | Sí |
-| PATCH | `/api/ordenes/{id}/avanzar` | Avanza la orden al siguiente hito | Sí |
-| GET | `/api/ordenes/numero/{oc}/timeline` | Línea de tiempo de una orden (consulta pública) | No |
-| GET | `/api/catalogos/tiendas` | Catálogo de tiendas | Sí |
-| GET | `/api/catalogos/proveedores` | Catálogo de proveedores | Sí |
-| PATCH | `/api/catalogos/config-transito` | Cambia los días estimados de cada hito | Sí |
-| GET | `/api/dashboard/resumen` | Indicadores y agrupaciones del cuadro general | Sí |
-| GET | `/api/dashboard/plantilla-excel` | Descarga la plantilla para la carga masiva | Sí |
-| POST | `/api/dashboard/carga-excel` | Importa órdenes desde un archivo Excel | Sí |
-| GET | `/api/health` | Estado del servicio y de la conexión a la base de datos | No |
+---
 
-## Estados logísticos
+## Pruebas automatizadas
 
-Una orden avanza siempre en este orden:
-
-1. **CREACION**: creación de la OC
-2. **CEDI_ORIGEN**: proceso en el CEDI de origen
-3. **TRANSPORTE_INTERNACIONAL**: transporte internacional
-4. **TRANSPORTE_CEDI_NACIONAL**: transporte al CEDI nacional
-5. **PROCESAMIENTO_CEDI**: procesamiento en el CEDI nacional
-6. **TRANSPORTE_FINAL**: transporte final o de última milla
-7. **ENTREGADO**: la tienda recibió la mercancía y la orden se cierra (ver [ADR-007](docs/decisiones/ADR-007-estado-entregado.md))
-
-## Pruebas
+El proyecto incluye pruebas unitarias para validar las reglas de negocio, transiciones de estado y cálculo de fechas:
 
 ```bash
 cd backend
 pytest tests/test_tracking.py -v
 ```
 
-Las pruebas usan una base de datos aparte, `tracking_sena_test`, que se configura en `TEST_DATABASE_URL` dentro del `.env` (ver [ADR-001](docs/decisiones/ADR-001-postgresql-unico-motor.md)). Como las pruebas vacían las tablas cada vez que corren, pytest no se ejecuta si el nombre de esa base no termina en `_test`. Así no se borran por error los datos de la base principal.
-
-## Arquitectura
-
-El código está organizado por capas:
-
-```
-Cliente (HTML/JS)  →  Rutas (routes/)  →  Servicios (services/)  →  Modelos (models/)  →  PostgreSQL
-```
-
-Las rutas reciben las peticiones, los servicios tienen las reglas de negocio y los modelos representan las tablas de la base de datos.
-
-## Modelo de datos
-
-El archivo `database/init.sql` tiene el diseño relacional normalizado y coincide con las tablas que crea SQLAlchemy al arrancar. Por ejemplo, la tabla `estado_logistico` existe en los dos lados y tiene llaves foráneas reales desde `orden_compra.estado_actual`, `historial_tracking.estado` y `config_transito.estado_codigo`. También está la tabla `usuario` para el login.
-
-El orden, el ícono y el nombre de cada hito se definen en `app/config.py`. La tabla `estado_logistico` se llena a partir de esa configuración cuando la aplicación inicia y sirve para garantizar la integridad referencial.
-
-El modelo relacional completo y su normalización están en [`modelo_relacional_sena.md`](modelo_relacional_sena.md).
+Las pruebas se ejecutan de manera aislada utilizando una base de datos SQLite en memoria.

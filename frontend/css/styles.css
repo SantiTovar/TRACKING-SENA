@@ -1,7 +1,6 @@
 
 
-/* 1. VARIABLES GLOBALES
-   Aquí se definen todos los colores, sombras y fuentes. */
+/* VARIABLES GLOBALES */
 :root {
     /* Colores de marca */
     --brand-primary:       #6366f1;    
@@ -23,13 +22,12 @@
     --shadow-lg:           0 8px 32px rgba(0,0,0,0.10);
     /* Bordes redondeados */
     --radius:              8px;
-    --radius-lg:           8px;        /* máx 8px según directriz de diseño */
+    --radius-lg:           8px;        
     /* Tipografía */
     --font-sans:           'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
-/* 2. RESET Y BODY
-   Estilos base que aplican a todo el documento. */
+/* RESET Y BODY */
 * {
     box-sizing: border-box;
 }
@@ -45,7 +43,7 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* 3. KPI CARDS */
+/* KPI CARDS */
 .kpi-card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -98,7 +96,7 @@ body {
     color: var(--brand-primary);
 }
 
-/* 4. AGRUPACIONES */
+/* AGRUPACIONES */
 .agrupacion-card {
     border-left: 4px solid var(--brand-accent);
 }
@@ -140,9 +138,7 @@ body {
     gap: 0.25rem;
 }
 
-/* 5. ADMIN TABS
-   Pestañas de navegación del panel de administración.
-   (OC Nueva, Catálogos, Tiempos, Escaneo) */
+/* ADMIN TABS */
 .admin-tabs .nav-link {
     color: var(--brand-primary);
     font-weight: 600;
@@ -160,7 +156,7 @@ body {
     background: rgba(15, 76, 129, 0.08);
 }
 
-/* 6. NAVBAR: BARRA DE NAVEGACIÓN SUPERIOR */
+/* NAVBAR — BARRA DE NAVEGACIÓN SUPERIOR */
 .app-navbar {
     background: #5f06ee;
     border-bottom: 1px solid var(--border);
@@ -225,7 +221,7 @@ body {
     filter: invert(1) brightness(0);
 }
 
-/* 7.ENCABEZADO DE PÁGINA */
+/* ENCABEZADO DE PÁGINA */
 .page-hero {
     background: var(--brand-accent);   /* sólido, sin gradiente */
     color: #ffffff;
@@ -248,7 +244,7 @@ body {
     margin: 0;
 }
 
-/* 8. CARDS Y PANELES */
+/* CARDS Y PANELES */
 .card-panel {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -276,7 +272,7 @@ body {
     color: var(--brand-accent);
 }
 
-/* 9. FORMULARIOS Y BOTONES */
+/* FORMULARIOS Y BOTONES */
 .form-label {
     font-weight: 600;
     font-size: 0.875rem;
@@ -316,7 +312,7 @@ body {
     transform: translateY(0);
 }
 
-/* 10. TABLA DE ÓRDENES */
+/* TABLA DE ÓRDENES */
 .table-ordenes {
     margin-bottom: 0;
 }
@@ -350,7 +346,7 @@ body {
     font-family: "Consolas", "Courier New", monospace;
 }
 
-/* 11. ETIQUETAS DE ESTADO LOGÍSTICO */
+/* ETIQUETAS DE ESTADO LOGÍSTICO */
 .estado-pill {
     display: inline-block;
     font-size: 0.75rem;
@@ -367,7 +363,7 @@ body {
 .estado-procesamiento_cedi { background: #d1fae5; color: #047857; }
 .estado-transporte_final { background: #ccfbf1; color: #0f766e; }
 
-/* 12. BARRA DE PROGRESO */
+/* BARRA DE PROGRESO */
 .progress-sm {
     height: 6px;
     border-radius: 50px;
@@ -380,7 +376,7 @@ body {
     border-radius: 50px;
 }
 
-/* 13. TARJETAS DE LA PÁGINA DE INICIO */
+/* TARJETAS DE LA PÁGINA DE INICIO */
 .landing-card {
     text-decoration: none;
     color: inherit;
@@ -421,7 +417,7 @@ body {
     color: var(--brand-accent);
 }
 
-/* 14. BUSCADOR DE TRACKING */
+/* BUSCADOR DE TRACKING */
 .search-box {
     max-width: 520px;
     margin: 0 auto;
@@ -444,7 +440,7 @@ body {
     border-radius: 0;
 }
 
-/* 15. LÍNEA DE TIEMPO LOGÍSTICA (STEPPER) */
+/* LÍNEA DE TIEMPO LOGÍSTICA (STEPPER) */
 .tracking-summary {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -579,7 +575,7 @@ body {
 .badge-activo { background: #dbeafe; color: #1d4ed8; }
 .badge-pendiente { background: #f1f5f9; color: #64748b; }
 
-/* 16. ESTADOS VACÍOS Y ERRORES. */
+/* ESTADOS VACÍOS Y ERRORES. */
 .empty-state {
     text-align: center;
     padding: 3rem 1rem;
@@ -602,7 +598,7 @@ body {
     font-weight: 500;
 }
 
-/* 17. PIE DE PÁGINA */
+/* PIE DE PÁGINA */
 .app-footer {
     margin-top: auto;
     padding: 1.25rem 0;
@@ -613,7 +609,7 @@ body {
     background: var(--surface);
 }
 
-/* 18. RESPONSIVE: PANTALLAS PEQUEÑAS (MÓVIL) */
+/* RESPONSIVE — PANTALLAS PEQUEÑAS (MÓVIL) */
 @media (max-width: 768px) {
     .page-hero {
         padding: 1.75rem 0 2.5rem;
@@ -628,12 +624,7 @@ body {
     }
 }
 
-/* 19. BLOQUES DE TRACKING
-   Grid de 3 columnas en tracking.html:
-   · Bloque 1 → Información de la Orden
-   · Bloque 2 → Logística y Tránsito
-   · Bloque 3 → Estado y Alertas
-   . */
+/* BLOQUES DE TRACKING */
 .tracking-blocks-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));

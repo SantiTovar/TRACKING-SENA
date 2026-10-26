@@ -8,10 +8,8 @@ __pycache__/
 *.pyo
 .pytest_cache/
 
-# Variables de entorno (contienen credenciales reales), incluidas sus copias de respaldo
+# Variables de entorno (contienen credenciales reales)
 .env
-.env.*
-!.env.example
 
 # Bases de datos locales
 *.db
@@ -23,8 +21,3 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
-
-# Documentos de seguimiento personal (no forman parte del entregable)
-REVISION_ARQUITECTURA_EXPOSICION_SENA.md
-PLAN_TRABAJO_SUSTENTACION.md
-GUIA_COMPLETA_PROYECTO.md

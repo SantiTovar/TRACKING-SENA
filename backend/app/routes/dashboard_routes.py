@@ -5,7 +5,6 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.usuario import Usuario
 from app.schemas.dashboard import (
     AgrupacionCreate,
     AgrupacionOut,
@@ -50,11 +49,5 @@ def descargar_plantilla():
 
 
 @router.post("/carga-excel", response_model=CargaMasivaResultado)
-def cargar_excel(
-    archivo: UploadFile,
-    db: Session = Depends(get_db),
-    usuario: Usuario = Depends(get_current_user),
-):
-    # Es síncrona porque openpyxl y la BD bloquean; así FastAPI la corre en
-    # otro hilo y el servidor sigue atendiendo las demás peticiones.
-    return ExcelImportService(db).importar(archivo, usuario=usuario.username)
+async def cargar_excel(archivo: UploadFile, db: Session = Depends(get_db)):
+    return ExcelImportService(db).importar(archivo)

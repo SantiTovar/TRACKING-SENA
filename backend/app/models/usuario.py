@@ -1,4 +1,4 @@
-"""Modelo Usuario: cuentas para entrar al panel administrador."""
+"""Modelo Usuario — cuentas para acceder al panel administrador."""
 
 from datetime import datetime
 

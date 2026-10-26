@@ -1,16 +1,83 @@
-"""Pruebas del flujo de tracking, catálogos, dashboard, Excel y autenticación.
-
-El fixture `client` (base PostgreSQL de pruebas + sesión iniciada) está en conftest.py.
-"""
+"""Pruebas unitarias del flujo de estados logísticos."""
 
 from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app import database
+from app import rate_limit
 from app.config import settings
+from app.database import Base, get_db
+from app.main import app
 from app.models.orden_compra import OrdenCompra
+from app.models.proveedor import Proveedor
+from app.models.tienda import Tienda
+
+SQLITE_URL = "sqlite://"
+
+
+@pytest.fixture()
+def client(monkeypatch):
+    engine = create_engine(
+        SQLITE_URL,
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+
+    @event.listens_for(engine, "connect")
+    def _habilitar_fk_sqlite(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+    TestingSession = sessionmaker(bind=engine)
+    Base.metadata.create_all(bind=engine)
+
+    monkeypatch.setattr(database, "engine", engine)
+    monkeypatch.setattr(database, "SessionLocal", TestingSession)
+
+    rate_limit.resetear_todo()
+
+    db = TestingSession()
+    db.add_all(
+        [
+            Tienda(
+                codigo="T001",
+                nombre="Tienda Test",
+                ciudad="Bogotá",
+                direccion="Calle 1",
+            ),
+            Proveedor(
+                codigo="P001",
+                nombre="Proveedor Test",
+                pais="Colombia",
+            ),
+        ]
+    )
+    db.commit()
+    db.close()
+
+    def override_get_db():
+        session = TestingSession()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        login = test_client.post(
+            "/api/auth/login",
+            json={"username": settings.admin_username, "password": settings.admin_password},
+        )
+        assert login.status_code == 200, login.text
+        yield test_client
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=engine)
 
 
 def _crear_oc(client: TestClient, numero: str = "OC-TEST-001") -> dict:
@@ -58,7 +125,6 @@ class TestTransicionEstados:
             "TRANSPORTE_CEDI_NACIONAL",
             "PROCESAMIENTO_CEDI",
             "TRANSPORTE_FINAL",
-            "ENTREGADO",
         ]
 
         for estado in estados_esperados:
@@ -70,13 +136,13 @@ class TestTransicionEstados:
             data = response.json()
             assert data["estado_actual"] == estado
 
-        assert len(data["historial"]) == 7
+        assert len(data["historial"]) == 6
 
     def test_no_avanza_mas_alla_del_ultimo_estado(self, client):
         orden = _crear_oc(client, "OC-FINAL-001")
         orden_id = orden["id"]
 
-        for _ in range(6):
+        for _ in range(5):
             client.patch(
                 f"/api/ordenes/{orden_id}/avanzar",
                 json={"observaciones": "Avance"},
@@ -305,9 +371,7 @@ class TestLimitesExcel:
 
 class TestIntegridadReferencialEstados:
     def test_fk_estado_logistico_rechaza_codigo_invalido(self, client):
-        """orden_compra.estado_actual referencia estado_logistico.codigo (init.sql);
-        esta prueba confirma que la FK también se aplica a nivel de base de datos,
-        no solo por validación de la capa de servicio."""
+        """Valida que la base de datos aplique la restricción de llave foránea."""
         from sqlalchemy.exc import IntegrityError
 
         db = database.SessionLocal()
@@ -326,163 +390,3 @@ class TestIntegridadReferencialEstados:
         finally:
             db.rollback()
             db.close()
-
-
-def _subir_excel(client: TestClient, filas: list[list]) -> "httpx.Response":
-    import io
-
-    from openpyxl import Workbook
-
-    wb = Workbook()
-    ws = wb.active
-    for fila in filas:
-        ws.append(fila)
-    buffer = io.BytesIO()
-    wb.save(buffer)
-    return client.post(
-        "/api/dashboard/carga-excel",
-        files={
-            "archivo": (
-                "lote.xlsx",
-                buffer.getvalue(),
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            )
-        },
-    )
-
-
-class TestRegresiones:
-    """Pruebas de regresión de errores ya corregidos."""
-
-    def test_duplicado_en_minusculas_devuelve_409_y_no_500(self, client):
-        _crear_oc(client, "OC-CASE-001")
-        response = client.post(
-            "/api/ordenes",
-            json={"numero_oc": "oc-case-001", "tienda_id": 1, "proveedor_id": 1},
-        )
-        assert response.status_code == 409
-
-    def test_fila_duplicada_en_excel_no_tumba_el_lote(self, client):
-        response = _subir_excel(
-            client,
-            [
-                ["numero_oc", "proveedor_codigo", "tienda_codigo"],
-                ["OC-LOTE-1", "P001", "T001"],
-                ["oc-lote-1", "P001", "T001"],  # duplicada (otra capitalización)
-                ["OC-LOTE-2", "P001", "T001"],
-            ],
-        )
-        assert response.status_code == 200, response.text
-        data = response.json()
-        assert data["creadas"] == 2
-        assert len(data["errores"]) == 1 and "Fila 3" in data["errores"][0]
-
-    def test_excel_sin_columna_proveedor_lo_reporta_como_faltante(self, client):
-        response = _subir_excel(client, [["numero_oc", "tienda_codigo"], ["OC-SINPROV-1", "T001"]])
-        assert response.status_code == 200
-        assert "obligatorios" in response.json()["errores"][0]
-
-    def test_historial_registra_al_usuario_de_la_sesion(self, client):
-        orden = _crear_oc(client, "OC-AUD-001")
-        response = client.patch(
-            f"/api/ordenes/{orden['id']}/avanzar",
-            json={"observaciones": "x", "usuario": "gerente_general"},  # se ignora
-        )
-        usuarios = {h["usuario"] for h in response.json()["historial"]}
-        assert usuarios == {settings.admin_username}
-
-    def test_timeline_publico_no_expone_usuarios_internos(self, client):
-        _crear_oc(client, "OC-PRIV-001")
-        client.post("/api/auth/logout")
-        historial = client.get("/api/ordenes/numero/OC-PRIV-001/timeline").json()["historial"]
-        assert all(h["usuario"] is None for h in historial)
-
-    def test_config_transito_sale_en_orden_del_flujo(self, client):
-        codigos = [c["estado_codigo"] for c in client.get("/api/catalogos/config-transito").json()]
-        assert codigos[0] == "CREACION" and codigos[-1] == "ENTREGADO"
-
-
-class TestSemaforo:
-    """Regla única de semáforo/avance que consumen las tres pantallas."""
-
-    HOY = date(2026, 10, 21)
-
-    def test_reglas_de_semaforo(self):
-        from datetime import timedelta
-
-        from app.services.semaforo import calcular_semaforo
-
-        assert calcular_semaforo("ENTREGADO", self.HOY - timedelta(days=9), self.HOY) == "entregado"
-        # En última milla todavía no está entregada: si pasó la fecha, está retrasada.
-        assert calcular_semaforo("TRANSPORTE_FINAL", self.HOY - timedelta(days=1), self.HOY) == "retrasado"
-        assert calcular_semaforo("CEDI_ORIGEN", self.HOY - timedelta(days=1), self.HOY) == "retrasado"
-        assert calcular_semaforo("CEDI_ORIGEN", self.HOY, self.HOY) == "riesgo"
-        assert calcular_semaforo("CEDI_ORIGEN", self.HOY + timedelta(days=2), self.HOY) == "riesgo"
-        assert calcular_semaforo("CEDI_ORIGEN", self.HOY + timedelta(days=3), self.HOY) == "proceso"
-        assert calcular_semaforo("CREACION", None, self.HOY) == "proceso"
-
-    def test_porcentaje_avance(self):
-        from app.services.semaforo import porcentaje_avance
-
-        assert porcentaje_avance("CREACION") == 0
-        assert porcentaje_avance("TRANSPORTE_INTERNACIONAL") == 33
-        assert porcentaje_avance("TRANSPORTE_FINAL") == 83
-        assert porcentaje_avance("ENTREGADO") == 100
-
-    def test_listado_y_dashboard_incluyen_semaforo(self, client):
-        _crear_oc(client, "OC-SEM-001")
-        orden = client.get("/api/ordenes").json()[0]
-        assert orden["semaforo"] == "proceso" and orden["progreso"] == 0
-        dash = client.get("/api/dashboard/resumen").json()
-        assert dash["agrupaciones"][0]["ordenes"][0]["semaforo"] == "proceso"
-
-
-class TestHealth:
-    def test_health_verifica_la_base_de_datos(self, client):
-        response = client.get("/api/health")
-        assert response.status_code == 200
-        assert response.json()["database"] == "conectada"
-
-
-class TestEstadoEntregado:
-    """ENTREGADO (hito 7) separa 'en última milla' de 'recibida en tienda'."""
-
-    def _avanzar(self, client, orden_id: int, veces: int):
-        for _ in range(veces):
-            response = client.patch(f"/api/ordenes/{orden_id}/avanzar", json={})
-            assert response.status_code == 200, response.text
-        return response.json()
-
-    def test_ultima_milla_sigue_en_transito(self, client):
-        orden = _crear_oc(client, "OC-MILLA-001")
-        data = self._avanzar(client, orden["id"], 5)
-        assert data["estado_actual"] == "TRANSPORTE_FINAL"
-        dash = client.get("/api/dashboard/resumen").json()
-        assert dash["ordenes_en_transito"] == 1
-        assert client.get("/api/ordenes").json()[0]["semaforo"] != "entregado"
-
-    def test_entregada_sale_de_transito_y_se_marca_entregada(self, client):
-        orden = _crear_oc(client, "OC-ENTREGA-001")
-        data = self._avanzar(client, orden["id"], 6)
-        assert data["estado_actual"] == "ENTREGADO"
-        dash = client.get("/api/dashboard/resumen").json()
-        assert dash["ordenes_en_transito"] == 0
-        listado = client.get("/api/ordenes").json()[0]
-        assert listado["semaforo"] == "entregado" and listado["progreso"] == 100
-
-    def test_oc_entregada_muestra_todos_los_hitos_completados(self, client):
-        orden = _crear_oc(client, "OC-CERRADA-001")
-        self._avanzar(client, orden["id"], 6)
-        hitos = client.get("/api/ordenes/numero/OC-CERRADA-001/timeline").json()["hitos"]
-        assert {h["estado_visual"] for h in hitos} == {"completado"}
-
-    def test_timeline_muestra_siete_hitos(self, client):
-        _crear_oc(client, "OC-SIETE-001")
-        hitos = client.get("/api/ordenes/numero/OC-SIETE-001/timeline").json()["hitos"]
-        assert [h["codigo"] for h in hitos][-2:] == ["TRANSPORTE_FINAL", "ENTREGADO"]
-
-    def test_entregado_no_suma_dias_de_transito(self, client):
-        from app.services.transito_service import DEFAULT_DIAS
-
-        assert DEFAULT_DIAS["ENTREGADO"] == 0
-

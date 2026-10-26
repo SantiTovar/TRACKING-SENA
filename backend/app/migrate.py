@@ -1,4 +1,4 @@
-"""Migraciones ligeras para columnas nuevas (temporal: se reemplazará por Alembic)."""
+"""Migraciones básicas para agregar columnas faltantes."""
 
 import logging
 
@@ -20,7 +20,6 @@ def _add_column_if_missing(table: str, column: str, ddl: str) -> list[str]:
 
 
 def run_migrations() -> None:
-    """Agrega columnas faltantes sin destruir datos existentes."""
     alteraciones = []
     alteraciones += _add_column_if_missing(
         "orden_compra",

@@ -1,8 +1,8 @@
 /**
- * Cuadro general: indicadores, gráficos y órdenes por agrupación.
+ * Dashboard — Cuadro General
  */
 
-/* INICIALIZACIÓN */
+// Inicialización
 document.addEventListener("DOMContentLoaded", async () => {
     await window.AUTH_READY;
     await cargarDashboard();
@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 });
 
-/* CARGA PRINCIPAL */
+// Carga principal
 async function cargarDashboard() {
     const data = await API.getDashboard();
     renderKpis(data);
@@ -53,15 +53,14 @@ async function cargarDashboard() {
             const canvas = el.querySelector("canvas");
             if (canvas) {
                 canvas.insertAdjacentHTML("afterend",
-                    `<p style="font-size:11px; color:var(--danger); margin-top:0.5rem;">Error al cargar gráfico: ${escapeHtml(e.message)}</p>`);
+                    `<p style="font-size:11px; color:var(--danger); margin-top:0.5rem;">Error al cargar gráfico: ${e.message}</p>`);
             }
         });
     }
     renderAgrupaciones(data.agrupaciones);
 }
 
-/* renderKpis: actualiza los 5 valores individuales
-   Los IDs corresponden a elementos fijos en el HTML. */
+// # renderkpis — actualiza los 5 valores individuales
 function renderKpis(data) {
     document.getElementById("kpi-total-ocs").textContent   = data.total_ordenes;
     document.getElementById("kpi-agrupaciones").textContent = data.total_agrupaciones;
@@ -71,11 +70,9 @@ function renderKpis(data) {
     document.getElementById("kpi-valor").textContent       = fmtMoney(data.valor_declarado_total);
 }
 
-/* renderGraficos: dibuja los 4 gráficos
-   Con Chart.defaults se aplican los mismos colores y fuente
-   a los ejes, etiquetas y líneas de todos los gráficos. */
+// # rendergraficos — 4 charts con dark theme
 function renderGraficos(data) {
-    // Estilo general de Chart.js
+    // === Aplicar light theme global a Chart.js ===
     Chart.defaults.color          = "#888888";
     Chart.defaults.borderColor    = "#e5e5e5";
     Chart.defaults.font.family    = "'Inter', system-ui, sans-serif";
@@ -88,23 +85,22 @@ function renderGraficos(data) {
         if (ag.ordenes) ordenes.push(...ag.ordenes);
     });
 
-    // Se destruyen los gráficos anteriores para que no se dibujen encima
+    // Destruir instancias previas para evitar bugs de redibujado
     if (window._charts) {
         window._charts.forEach(c => c.destroy());
     }
     window._charts = [];
 
-    // Gráfico 1: distribución por estado (dona)
+    // ── GRÁFICO 1: Distribución por Estado (Doughnut) ──
     const estadosLabels     = data.por_estado.map(e => e.nombre);
     const estadosCantidades = data.por_estado.map(e => e.cantidad);
     const estadosColores    = [
-        "#6366f1",  // CREACION
-        "#3b82f6",  // CEDI_ORIGEN
-        "#8b5cf6",  // TRANSPORTE_INTERNACIONAL
-        "#f59e0b",  // TRANSPORTE_CEDI_NACIONAL
-        "#22c55e",  // PROCESAMIENTO_CEDI
-        "#14b8a6",  // TRANSPORTE_FINAL
-        "#16a34a",  // ENTREGADO
+        "#6366f1",  // CREACION              — acento indigo
+        "#3b82f6",  // CEDI_ORIGEN           — azul
+        "#8b5cf6",  // TRANSPORTE_INTL       — violeta
+        "#f59e0b",  // TRANSPORTE_NACIONAL   — ámbar
+        "#22c55e",  // PROCESAMIENTO_CEDI    — verde
+        "#14b8a6",  // TRANSPORTE_FINAL      — teal
     ];
 
     const ctxEstados = document.getElementById("chart-estados").getContext("2d");
@@ -147,7 +143,7 @@ function renderGraficos(data) {
         }
     }));
 
-    // Datos para los gráficos 2, 3 y 4
+    // === Procesar datos para charts 2, 3 y 4 ===
     const bySupplier  = {};
     const byCity      = {};
     const transitByS  = {};
@@ -171,7 +167,7 @@ function renderGraficos(data) {
         avgTransit[p] = Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10;
     });
 
-    // Opciones comunes de los gráficos de barras
+    // Opciones base para bar charts oscuros
     const darkBarOpts = (xLabel = "") => ({
         responsive: true,
         maintainAspectRatio: false,
@@ -193,7 +189,7 @@ function renderGraficos(data) {
         }
     });
 
-    // Gráfico 2: órdenes por proveedor
+    // ── GRÁFICO 2: Órdenes por Proveedor ──
     const supNames  = Object.keys(bySupplier);
     const supCounts = Object.values(bySupplier);
     const ctxProv   = document.getElementById("chart-proveedores").getContext("2d");
@@ -212,7 +208,7 @@ function renderGraficos(data) {
         options: darkBarOpts()
     }));
 
-    // Gráfico 3: tiempo promedio por proveedor
+    // ── GRÁFICO 3: Tiempos promedio por Proveedor ──
     const tLabels = Object.keys(avgTransit);
     const tValues = Object.values(avgTransit);
     const ctxTiempos = document.getElementById("chart-tiempos").getContext("2d");
@@ -231,7 +227,7 @@ function renderGraficos(data) {
         options: darkBarOpts("días")
     }));
 
-    // Gráfico 4: órdenes por ciudad (barras horizontales)
+    // ── GRÁFICO 4: Órdenes por Ciudad (horizontal) ──
     const cityNames  = Object.keys(byCity);
     const cityCounts = Object.values(byCity);
     const ctxCiudades = document.getElementById("chart-ciudades").getContext("2d");
@@ -254,8 +250,7 @@ function renderGraficos(data) {
     }));
 }
 
-/* renderAgrupaciones: lista de grupos con tabla de OCs
-   Genera HTML para cada agrupación con su tabla interna. */
+// # renderagrupaciones — lista de grupos con tabla de ocs
 function renderAgrupaciones(agrupaciones) {
     const container = document.getElementById("agrupaciones-container");
 
@@ -302,8 +297,8 @@ function renderAgrupaciones(agrupaciones) {
                     </thead>
                     <tbody>
                         ${ordenes.map(o => {
-                            const alerta   = semaforoInfo(o.semaforo);
-                            const progreso = o.progreso;
+                            const alerta   = getAlertaStatus(o);
+                            const progreso = getProgreso(o.estado_actual);
                             return `
                             <tr>
                                 <td>
@@ -338,7 +333,7 @@ function renderAgrupaciones(agrupaciones) {
     }).join("");
 }
 
-/* HELPERS: formato y semáforo */
+// Helpers — formato y semáforo
 function fmtMoney(n) {
     return new Intl.NumberFormat("es-CO", {
         style: "currency", currency: "COP", maximumFractionDigits: 0
@@ -365,4 +360,41 @@ function mostrarAlerta(msg, tipo) {
             <span>${escapeHtml(msg)}</span>
             <button class="dash-alert-close" onclick="this.parentElement.remove()">×</button>
         </div>`;
+}
+
+/**
+ * Semáforo de entrega:
+ * Entregado → verde  | Retrasado → rojo
+ * Riesgo    → ámbar  | En proceso → acento
+ * Cancelado → gris
+ */
+function getAlertaStatus(o) {
+    if (o.estado_actual === "CANCELADO") {
+        return { label: "Cancelado", css: "cancelado" };
+    }
+    if (o.estado_actual === "TRANSPORTE_FINAL") {
+        return { label: "Entregado", css: "entregado" };
+    }
+    if (o.fecha_entrega_estimada) {
+        const hoy      = new Date();
+        const entrega  = new Date(o.fecha_entrega_estimada + "T00:00:00");
+        const diffDays = Math.ceil((entrega - hoy) / 86400000);
+
+        if (diffDays < 0)  return { label: "Retrasado",      css: "retrasado" };
+        if (diffDays <= 2) return { label: "Riesgo retraso", css: "riesgo" };
+    }
+    return { label: "En proceso", css: "proceso" };
+}
+
+/** Porcentaje de avance según el hito logístico actual */
+function getProgreso(estado) {
+    const map = {
+        CREACION:                  0,
+        CEDI_ORIGEN:               20,
+        TRANSPORTE_INTERNACIONAL:  40,
+        TRANSPORTE_CEDI_NACIONAL:  60,
+        PROCESAMIENTO_CEDI:        80,
+        TRANSPORTE_FINAL:          100,
+    };
+    return map[estado] ?? 0;
 }

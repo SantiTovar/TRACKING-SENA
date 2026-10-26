@@ -1,8 +1,4 @@
-"""Limitador de intentos de login en memoria, contra ataques de fuerza bruta.
-
-No usa Redis ni otro almacenamiento externo porque la app corre en un solo
-proceso. Si se ejecutara con varios workers, cada uno tendría su propio conteo.
-"""
+"""Control de intentos de inicio de sesión en memoria."""
 
 import time
 from collections import defaultdict
@@ -39,6 +35,6 @@ def limpiar_intentos(clave: str) -> None:
 
 
 def resetear_todo() -> None:
-    """Solo para pruebas: limpia todo el estado en memoria entre tests."""
+    """Limpia el registro de intentos (usado en pruebas)."""
     with _lock:
         _intentos_fallidos.clear()

@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     function renderTimeline(data) {
-        const alerta = semaforoInfo(data.semaforo);
+        const alerta = calcularAlerta(data);
         const alertCss = `alerta-${alerta.css}`;
 
         document.getElementById("oc-numero").textContent = data.numero_oc;
@@ -37,8 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
             `${data.tienda.nombre} — ${data.tienda.ciudad}`;
         document.getElementById("oc-proveedor").textContent =
             `${data.proveedor.nombre} (${data.proveedor.pais})`;
-        // Los campos de arriba usan textContent, así que no hace falta escapeHtml.
-        
+                
         // Fechas con clase fecha-secundario (tono apagado)
         document.getElementById("oc-fecha").textContent = formatearFecha(data.fecha_creacion);
         document.getElementById("oc-entrega").textContent =
@@ -53,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? `${data.dias_transito_estimado} días`
                 : "—";
 
-        // Etiqueta del semáforo
+        // Cargar Badge de Alerta (Semáforo)
         document.getElementById("oc-alerta-badge").innerHTML = 
             `<span class="estado-alerta-pill estado-alerta-${alerta.css}">${alerta.icon} ${alerta.label}</span>`;
 
@@ -83,23 +82,23 @@ document.addEventListener("DOMContentLoaded", () => {
         const iconClass = hito.icono || "bi-circle";
         const isActivo = hito.estado_visual === "activo";
         
-        // La línea entre hitos toma el color de alerta en el hito activo
+        // Connector styling for active steps
         const connectorClass = isActivo ? `${hito.estado_visual} ${alertCss}` : hito.estado_visual;
         const connector = isLast ? "" : `<div class="timeline-connector ${connectorClass}"></div>`;
 
-        // El hito activo lleva la clase de alerta para el color del semáforo
+        // Item class contains the alert level for semáforo colors
         const itemClass = isActivo ? `${hito.estado_visual} ${alertCss}` : hito.estado_visual;
 
         return `
             <div class="timeline-item ${itemClass}">
                 <div class="timeline-marker">
                     <div class="timeline-icon">
-                        <i class="bi ${escapeHtml(iconClass)}"></i>
+                        <i class="bi ${iconClass}"></i>
                     </div>
                     ${connector}
                 </div>
                 <div class="timeline-content">
-                    <h4 class="timeline-title">${escapeHtml(hito.nombre)}</h4>
+                    <h4 class="timeline-title">${hito.nombre}</h4>
                     <p class="timeline-meta">
                         ${
                             hito.fecha
@@ -121,6 +120,29 @@ document.addEventListener("DOMContentLoaded", () => {
             pendiente: "Pendiente",
         };
         return map[estado] || estado;
+    }
+
+    function calcularAlerta(data) {
+        if (data.estado_actual === 'CANCELADO') {
+            return { label: 'Cancelado', css: 'cancelado', icon: '⚫' };
+        }
+        if (data.estado_actual === 'TRANSPORTE_FINAL') {
+            return { label: 'Entregado', css: 'entregado', icon: '🟢' };
+        }
+        
+        if (data.fecha_entrega_estimada) {
+            const hoy = new Date();
+            const entrega = new Date(data.fecha_entrega_estimada + "T00:00:00");
+            const diffTime = entrega - hoy;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays < 0) {
+                return { label: 'Retrasado', css: 'retrasado', icon: '🔴' };
+            } else if (diffDays <= 2) {
+                return { label: 'Riesgo de retraso', css: 'riesgo', icon: '🟡' };
+            }
+        }
+        return { label: 'En proceso', css: 'proceso', icon: '🔵' };
     }
 
     function formatearFecha(fechaIso) {

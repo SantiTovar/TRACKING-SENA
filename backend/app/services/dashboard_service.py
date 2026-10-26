@@ -1,17 +1,22 @@
-"""Cuadro general: resumen de OCs y agrupaciones."""
+"""Cuadro general — resumen de OCs y agrupaciones."""
 
 from sqlalchemy.orm import Session, joinedload
 
 from app.config import ESTADOS_LOGISTICOS
-from app.config import nombre_estado as _nombre_estado
 from app.models.agrupacion import Agrupacion
-from app.services.semaforo import ESTADO_FINAL, calcular_semaforo, porcentaje_avance
 from app.models.orden_compra import OrdenCompra
 from app.schemas.dashboard import (
     AgrupacionResumenOut,
     DashboardResumenOut,
     OrdenDashboardOut,
 )
+
+
+def _nombre_estado(codigo: str) -> str:
+    for e in ESTADOS_LOGISTICOS:
+        if e["codigo"] == codigo:
+            return e["nombre"]
+    return codigo
 
 
 class DashboardService:
@@ -40,7 +45,7 @@ class DashboardService:
             tiendas_set.add(o.tienda.nombre)
             total_unidades += o.unidades or 0
             valor_total += float(o.valor_declarado or 0)
-            if o.estado_actual != ESTADO_FINAL:
+            if o.estado_actual != "TRANSPORTE_FINAL":
                 en_transito += 1
 
         agrupaciones_db = (
@@ -135,6 +140,4 @@ class DashboardService:
             fecha_creacion=o.fecha_creacion,
             fecha_entrega_estimada=o.fecha_entrega_estimada,
             dias_transito_estimado=o.dias_transito_estimado,
-            semaforo=calcular_semaforo(o.estado_actual, o.fecha_entrega_estimada),
-            progreso=porcentaje_avance(o.estado_actual),
         )
