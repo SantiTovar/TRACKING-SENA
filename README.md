@@ -17,7 +17,7 @@ Proyecto de desarrollo para la gestión y trazabilidad de órdenes de compra (OC
 ## Estructura del proyecto
 
 ```text
-TRACKING_SENA_HUMANIZADO/
+TRACKING_SENA
 ├── backend/
 │   ├── app/
 │   │   ├── models/         # Modelos de base de datos (SQLAlchemy)
@@ -45,6 +45,8 @@ TRACKING_SENA_HUMANIZADO/
 │   ├── login.html          # Inicio de sesión
 │   └── tracking.html       # Consulta pública de línea de tiempo
 ├── .env.example            # Plantilla de variables de entorno
+├── ESTANDAR_CODIFICACION.md # Estándar de codificación del proyecto
+├── pyproject.toml          # Configuración de Ruff (estándar verificable)
 ├── requirements.txt        # Dependencias de Python
 └── README.md
 ```
@@ -63,7 +65,7 @@ TRACKING_SENA_HUMANIZADO/
 ### 1. Clonar o descargar el proyecto y entrar a la carpeta
 
 ```bash
-cd TRACKING_SENA_HUMANIZADO
+cd TRACKING_SENA
 ```
 
 ### 2. Crear y activar el entorno virtual
@@ -154,3 +156,14 @@ pytest tests/test_tracking.py -v
 ```
 
 Las pruebas se ejecutan de manera aislada utilizando una base de datos SQLite en memoria.
+
+---
+
+## Estándar de codificación
+
+El código sigue PEP 8 y PEP 257 (docstrings), verificado con [Ruff](https://docs.astral.sh/ruff/) según la configuración de `pyproject.toml`. El detalle de las reglas está en [`ESTANDAR_CODIFICACION.md`](ESTANDAR_CODIFICACION.md).
+
+```bash
+pip install ruff
+ruff check .
+```

@@ -8,7 +8,6 @@ from app.config import ESTADOS_LOGISTICOS
 from app.models.config_transito import ConfigTransito
 from app.models.proveedor import Proveedor
 
-
 DEFAULT_DIAS: dict[str, int] = {
     "CREACION": 1,
     "CEDI_ORIGEN": 3,
@@ -50,9 +49,13 @@ def calcular_transito(
     proveedor: Proveedor,
     fecha_creacion: date,
 ) -> tuple[int, date]:
-    """
-    Calcula días totales y fecha estimada de entrega en tienda.
-    Suma días de cada hito + extra internacional si aplica.
+    """Calcula los días totales y la fecha estimada de entrega en tienda.
+
+    Suma los días configurados para cada hito y, si el proveedor no es de
+    Colombia, agrega los días extra de tránsito internacional.
+
+    Returns:
+        Tupla (días totales, fecha estimada de entrega).
     """
     dias_map = obtener_dias_por_estado(db)
     total = sum(

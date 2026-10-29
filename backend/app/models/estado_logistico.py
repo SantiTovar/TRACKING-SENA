@@ -21,5 +21,7 @@ class EstadoLogistico(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     codigo: Mapped[str] = mapped_column(String(40), unique=True, nullable=False)
     nombre: Mapped[str] = mapped_column(String(120), nullable=False)
-    orden_secuencial: Mapped[int] = mapped_column(SmallInteger, unique=True, nullable=False)
+    orden_secuencial: Mapped[int] = mapped_column(
+        SmallInteger, unique=True, nullable=False
+    )
     descripcion: Mapped[str | None] = mapped_column(Text)

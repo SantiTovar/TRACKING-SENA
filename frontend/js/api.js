@@ -35,11 +35,22 @@ const API = {
         }
 
         if (!response.ok) {
-            const message = data?.detail || `Error ${response.status}`;
-            throw new Error(typeof message === "string" ? message : JSON.stringify(message));
+            throw new Error(API.mensajeError(data, response.status));
         }
 
         return data;
+    },
+
+    /**
+     * Convierte la respuesta de error en un texto para el usuario.
+     * Los errores 422 llegan como lista [{loc, msg}]; se unen sus mensajes.
+     */
+    mensajeError(data, status) {
+        const detalle = data?.detail;
+        if (Array.isArray(detalle)) {
+            return detalle.map((e) => e.msg).join(" · ");
+        }
+        return detalle || `Error ${status}`;
     },
 
     get(path) {

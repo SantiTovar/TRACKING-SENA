@@ -20,10 +20,14 @@ def _nombre_estado(codigo: str) -> str:
 
 
 class DashboardService:
+    """Cálculo de indicadores para el cuadro general de control."""
+
     def __init__(self, db: Session):
+        """Recibe la sesión de base de datos de la petición."""
         self.db = db
 
     def obtener_resumen(self) -> DashboardResumenOut:
+        """Calcula totales de órdenes, unidades, valor y distribución por estado."""
         ordenes = (
             self.db.query(OrdenCompra)
             .options(
@@ -79,11 +83,19 @@ class DashboardService:
                         {o.tipo_mercancia for o in sin_agrupacion if o.tipo_mercancia}
                     ),
                     fecha_entrega_min=min(
-                        (o.fecha_entrega_estimada for o in sin_agrupacion if o.fecha_entrega_estimada),
+                        (
+                            o.fecha_entrega_estimada
+                            for o in sin_agrupacion
+                            if o.fecha_entrega_estimada
+                        ),
                         default=None,
                     ),
                     fecha_entrega_max=max(
-                        (o.fecha_entrega_estimada for o in sin_agrupacion if o.fecha_entrega_estimada),
+                        (
+                            o.fecha_entrega_estimada
+                            for o in sin_agrupacion
+                            if o.fecha_entrega_estimada
+                        ),
                         default=None,
                     ),
                     ordenes=[self._orden_a_dashboard(o) for o in sin_agrupacion],

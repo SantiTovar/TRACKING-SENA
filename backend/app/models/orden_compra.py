@@ -1,15 +1,27 @@
 """Modelo Orden de Compra."""
 
 from datetime import date, datetime
+from typing import TYPE_CHECKING
 
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, Numeric, String, Text, func
+from sqlalchemy import Date, DateTime, ForeignKey, Integer, Numeric, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
+if TYPE_CHECKING:
+    # Solo para el verificador de tipos; evita imports circulares en ejecución.
+    from app.models.agrupacion import Agrupacion
+    from app.models.historial_tracking import HistorialTracking
+    from app.models.proveedor import Proveedor
+    from app.models.tienda import Tienda
+
 
 class OrdenCompra(Base):
-    """Orden de compra empresarial con estado logístico actual."""
+    """Orden de compra empresarial con su estado logístico actual.
+
+    ``estado_actual`` guarda el último hito alcanzado; el detalle de cuándo
+    se alcanzó cada hito queda en ``historial`` (tabla historial_tracking).
+    """
 
     __tablename__ = "orden_compra"
 
@@ -29,6 +41,7 @@ class OrdenCompra(Base):
     estado_actual: Mapped[str] = mapped_column(
         String(40), ForeignKey("estado_logistico.codigo"), default="CREACION"
     )
+    # Calculados al crear la OC según la configuración de tránsito por hito.
     dias_transito_estimado: Mapped[int | None] = mapped_column(nullable=True)
     fecha_entrega_estimada: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -38,6 +51,7 @@ class OrdenCompra(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
+    # Relaciones ORM (permiten acceder a orden.tienda, orden.proveedor, etc.)
     tienda: Mapped["Tienda"] = relationship("Tienda", back_populates="ordenes")
     proveedor: Mapped["Proveedor"] = relationship(
         "Proveedor", back_populates="ordenes"
@@ -49,5 +63,6 @@ class OrdenCompra(Base):
         "HistorialTracking",
         back_populates="orden",
         order_by="HistorialTracking.fecha_registro",
+        # Al borrar una OC se borra también su historial.
         cascade="all, delete-orphan",
     )

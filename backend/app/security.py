@@ -16,14 +16,17 @@ JWT_ALGORITHM = "HS256"
 
 
 def hash_password(password: str) -> str:
+    """Genera el hash bcrypt de una contraseña en texto plano."""
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
 def verify_password(password: str, password_hash: str) -> bool:
+    """Compara una contraseña en texto plano contra su hash bcrypt."""
     return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
 
 
 def create_access_token(username: str) -> str:
+    """Emite un JWT firmado con el usuario como 'sub' y fecha de expiración."""
     expira = datetime.now(timezone.utc) + timedelta(
         minutes=settings.access_token_expire_minutes
     )
@@ -32,6 +35,7 @@ def create_access_token(username: str) -> str:
 
 
 def _decode_token(token: str) -> str | None:
+    """Decodifica el JWT y devuelve el usuario, o None si es inválido o expiró."""
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[JWT_ALGORITHM])
     except jwt.PyJWTError:

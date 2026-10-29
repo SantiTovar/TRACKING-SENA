@@ -1,11 +1,16 @@
 """Modelo Agrupación — lote de OCs relacionadas."""
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+
+if TYPE_CHECKING:
+    # Solo para el verificador de tipos; evita imports circulares en ejecución.
+    from app.models.orden_compra import OrdenCompra
 
 
 class Agrupacion(Base):

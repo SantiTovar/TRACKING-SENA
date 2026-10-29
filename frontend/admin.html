@@ -123,41 +123,49 @@
                     <div class="layout-sidebar">
                         <div class="card-panel">
                             <div class="panel-title"><i class="bi bi-plus-circle"></i> Nueva Orden de Compra</div>
-                            <form id="form-crear-oc" class="row g-3">
+                            <form id="form-crear-oc" class="row g-3" novalidate>
                                 <div class="col-12">
                                     <label for="numero_oc" class="form-label">Número OC *</label>
                                     <input type="text" class="form-control" id="numero_oc" name="numero_oc"
-                                           placeholder="OC-2026-001" required minlength="3" maxlength="30">
+                                           placeholder="OC-2026-001" required minlength="3" maxlength="30"
+                                           pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*">
+                                    <div class="invalid-feedback">Entre 3 y 30 caracteres: solo letras, números y guiones (ej. OC-2026-001).</div>
                                 </div>
                                 <div class="col-12">
                                     <label for="fecha_creacion" class="form-label">Fecha</label>
                                     <input type="date" class="form-control" id="fecha_creacion" name="fecha_creacion">
+                                    <div class="invalid-feedback">La fecha no puede ser posterior a hoy.</div>
                                 </div>
                                 <div class="col-12">
                                     <label for="tienda_id" class="form-label">Tienda Destino *</label>
                                     <input class="form-control mb-1" id="buscar-tienda" placeholder="Buscar tienda..." list="lista-tiendas">
                                     <select class="form-select" id="tienda_id" name="tienda_id" required size="4"></select>
+                                    <div class="invalid-feedback">Seleccione la tienda destino.</div>
                                 </div>
                                 <div class="col-12">
                                     <label for="proveedor_id" class="form-label">Proveedor *</label>
                                     <input class="form-control mb-1" id="buscar-proveedor" placeholder="Buscar proveedor..." list="lista-proveedores">
                                     <select class="form-select" id="proveedor_id" name="proveedor_id" required size="4"></select>
+                                    <div class="invalid-feedback">Seleccione el proveedor.</div>
                                 </div>
                                 <div class="col-12">
                                     <label for="observaciones" class="form-label">Observaciones iniciales</label>
-                                    <textarea class="form-control" id="observaciones" name="observaciones" rows="2"></textarea>
+                                    <textarea class="form-control" id="observaciones" name="observaciones" rows="2" maxlength="500"></textarea>
+                                    <div class="invalid-feedback">Máximo 500 caracteres.</div>
                                 </div>
                                 <div class="col-6">
                                     <label for="unidades" class="form-label">Unidades</label>
-                                    <input type="number" class="form-control" id="unidades" name="unidades" min="0" value="0">
+                                    <input type="number" class="form-control" id="unidades" name="unidades" min="0" max="1000000" step="1" value="0">
+                                    <div class="invalid-feedback">Número entero entre 0 y 1.000.000.</div>
                                 </div>
                                 <div class="col-6">
                                     <label for="valor_declarado" class="form-label">Valor Declarado</label>
-                                    <input type="number" class="form-control" id="valor_declarado" name="valor_declarado" min="0" step="0.01">
+                                    <input type="number" class="form-control" id="valor_declarado" name="valor_declarado" min="0" max="999999999999.99" step="0.01">
+                                    <div class="invalid-feedback">Valor numérico mayor o igual a 0.</div>
                                 </div>
                                 <div class="col-12">
                                     <label for="tipo_mercancia" class="form-label">Tipo Mercancía</label>
-                                    <input type="text" class="form-control" id="tipo_mercancia" name="tipo_mercancia" placeholder="Electrodomésticos">
+                                    <input type="text" class="form-control" id="tipo_mercancia" name="tipo_mercancia" placeholder="Electrodomésticos" maxlength="150">
                                 </div>
                                 <div class="col-12">
                                     <label for="agrupacion_codigo" class="form-label">Agrupación</label>

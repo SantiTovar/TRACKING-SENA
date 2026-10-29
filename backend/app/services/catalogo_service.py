@@ -21,9 +21,11 @@ class CatalogoService:
     """Gestión de catálogos desde el panel administrador."""
 
     def __init__(self, db: Session):
+        """Recibe la sesión de base de datos de la petición."""
         self.db = db
 
     def listar_tiendas(self, q: str | None = None) -> list[TiendaOut]:
+        """Lista tiendas activas filtrando por nombre, código o ciudad."""
         query = self.db.query(Tienda).filter(Tienda.activa.is_(True))
         if q:
             term = f"%{q.strip()}%"
@@ -36,6 +38,7 @@ class CatalogoService:
         return [TiendaOut.model_validate(t) for t in tiendas]
 
     def crear_tienda(self, datos: TiendaCreate) -> TiendaOut:
+        """Crea una tienda validando que el código no esté repetido."""
         if self.db.query(Tienda).filter_by(codigo=datos.codigo.upper()).first():
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -53,6 +56,7 @@ class CatalogoService:
         return TiendaOut.model_validate(tienda)
 
     def listar_proveedores(self, q: str | None = None) -> list[ProveedorOut]:
+        """Lista proveedores activos filtrando por nombre, código o país."""
         query = self.db.query(Proveedor).filter(Proveedor.activo.is_(True))
         if q:
             term = f"%{q.strip()}%"
@@ -65,6 +69,7 @@ class CatalogoService:
         return [ProveedorOut.model_validate(p) for p in proveedores]
 
     def crear_proveedor(self, datos: ProveedorCreate) -> ProveedorOut:
+        """Crea un proveedor validando que el código no esté repetido."""
         if self.db.query(Proveedor).filter_by(codigo=datos.codigo.upper()).first():
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -81,6 +86,7 @@ class CatalogoService:
         return ProveedorOut.model_validate(proveedor)
 
     def listar_config_transito(self) -> list[ConfigTransitoOut]:
+        """Devuelve la configuración de días por hito, sembrándola si falta."""
         seed_config_transito(self.db)
         configs = (
             self.db.query(ConfigTransito)
@@ -102,6 +108,7 @@ class CatalogoService:
     def actualizar_config_transito(
         self, items: list[ConfigTransitoUpdate]
     ) -> list[ConfigTransitoOut]:
+        """Actualiza los días estimados de los hitos recibidos."""
         for item in items:
             config = (
                 self.db.query(ConfigTransito)

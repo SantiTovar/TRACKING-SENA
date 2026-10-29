@@ -10,6 +10,7 @@ logger = logging.getLogger("tracking_sena")
 
 
 def _add_column_if_missing(table: str, column: str, ddl: str) -> list[str]:
+    """Devuelve el ALTER TABLE a ejecutar si la columna no existe en la tabla."""
     inspector = inspect(database.engine)
     if table not in inspector.get_table_names():
         return []
@@ -20,6 +21,7 @@ def _add_column_if_missing(table: str, column: str, ddl: str) -> list[str]:
 
 
 def run_migrations() -> None:
+    """Agrega a orden_compra las columnas nuevas que falten en bases ya existentes."""
     alteraciones = []
     alteraciones += _add_column_if_missing(
         "orden_compra",

@@ -12,10 +12,12 @@ _lock = Lock()
 
 
 def _recientes(clave: str, ahora: float) -> list[float]:
+    """Filtra los intentos fallidos que siguen dentro de la ventana de tiempo."""
     return [t for t in _intentos_fallidos[clave] if ahora - t < VENTANA_SEGUNDOS]
 
 
 def excede_limite(clave: str) -> bool:
+    """Indica si la clave (IP + usuario) superó el máximo de intentos fallidos."""
     ahora = time.time()
     with _lock:
         recientes = _recientes(clave, ahora)
@@ -24,12 +26,14 @@ def excede_limite(clave: str) -> bool:
 
 
 def registrar_intento_fallido(clave: str) -> None:
+    """Registra un intento de inicio de sesión fallido para la clave dada."""
     ahora = time.time()
     with _lock:
         _intentos_fallidos[clave] = _recientes(clave, ahora) + [ahora]
 
 
 def limpiar_intentos(clave: str) -> None:
+    """Elimina el historial de intentos de la clave tras un login exitoso."""
     with _lock:
         _intentos_fallidos.pop(clave, None)
 

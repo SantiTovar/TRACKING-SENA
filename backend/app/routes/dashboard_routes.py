@@ -25,21 +25,25 @@ router = APIRouter(
 
 @router.get("/resumen", response_model=DashboardResumenOut)
 def obtener_resumen(db: Session = Depends(get_db)):
+    """Devuelve los indicadores generales del cuadro de control."""
     return DashboardService(db).obtener_resumen()
 
 
 @router.get("/agrupaciones", response_model=list[AgrupacionOut])
 def listar_agrupaciones(db: Session = Depends(get_db)):
+    """Lista las agrupaciones (lotes/embarques) registradas."""
     return AgrupacionService(db).listar()
 
 
 @router.post("/agrupaciones", response_model=AgrupacionOut, status_code=201)
 def crear_agrupacion(datos: AgrupacionCreate, db: Session = Depends(get_db)):
+    """Crea una agrupación para asociar varias OC."""
     return AgrupacionService(db).crear(datos)
 
 
 @router.get("/plantilla-excel")
 def descargar_plantilla():
+    """Descarga la plantilla Excel para la carga masiva de órdenes."""
     contenido = generar_plantilla_excel()
     return Response(
         content=contenido,
@@ -50,4 +54,5 @@ def descargar_plantilla():
 
 @router.post("/carga-excel", response_model=CargaMasivaResultado)
 async def cargar_excel(archivo: UploadFile, db: Session = Depends(get_db)):
+    """Importa órdenes de compra desde un archivo Excel."""
     return ExcelImportService(db).importar(archivo)

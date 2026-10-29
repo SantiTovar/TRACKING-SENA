@@ -4,80 +4,13 @@ from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 from app import database
-from app import rate_limit
 from app.config import settings
-from app.database import Base, get_db
-from app.main import app
 from app.models.orden_compra import OrdenCompra
-from app.models.proveedor import Proveedor
-from app.models.tienda import Tienda
 
-SQLITE_URL = "sqlite://"
+XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
-
-@pytest.fixture()
-def client(monkeypatch):
-    engine = create_engine(
-        SQLITE_URL,
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-
-    @event.listens_for(engine, "connect")
-    def _habilitar_fk_sqlite(dbapi_connection, connection_record):
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
-
-    TestingSession = sessionmaker(bind=engine)
-    Base.metadata.create_all(bind=engine)
-
-    monkeypatch.setattr(database, "engine", engine)
-    monkeypatch.setattr(database, "SessionLocal", TestingSession)
-
-    rate_limit.resetear_todo()
-
-    db = TestingSession()
-    db.add_all(
-        [
-            Tienda(
-                codigo="T001",
-                nombre="Tienda Test",
-                ciudad="Bogotá",
-                direccion="Calle 1",
-            ),
-            Proveedor(
-                codigo="P001",
-                nombre="Proveedor Test",
-                pais="Colombia",
-            ),
-        ]
-    )
-    db.commit()
-    db.close()
-
-    def override_get_db():
-        session = TestingSession()
-        try:
-            yield session
-        finally:
-            session.close()
-
-    app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as test_client:
-        login = test_client.post(
-            "/api/auth/login",
-            json={"username": settings.admin_username, "password": settings.admin_password},
-        )
-        assert login.status_code == 200, login.text
-        yield test_client
-    app.dependency_overrides.clear()
-    Base.metadata.drop_all(bind=engine)
 
 
 def _crear_oc(client: TestClient, numero: str = "OC-TEST-001") -> dict:
@@ -110,6 +43,13 @@ class TestCreacionOrden:
             "tienda_id": 1,
             "proveedor_id": 1,
         }
+        response = client.post("/api/ordenes", json=payload)
+        assert response.status_code == 409
+
+    def test_duplicado_detecta_minusculas_y_espacios(self, client):
+        """ "oc-dup-001 " debe tratarse igual que "OC-DUP-001"."""
+        _crear_oc(client, "OC-DUP-001")
+        payload = {"numero_oc": " oc-dup-001 ", "tienda_id": 1, "proveedor_id": 1}
         response = client.post("/api/ordenes", json=payload)
         assert response.status_code == 409
 
@@ -195,7 +135,7 @@ class TestTimeline:
 
 class TestEscaneo:
     def test_escaneo_avanza_estado(self, client):
-        orden = _crear_oc(client, "OC-SCAN-001")
+        _crear_oc(client, "OC-SCAN-001")
         response = client.post(
             "/api/ordenes/escaneo",
             json={"numero_oc": "OC-SCAN-001", "punto_escaneo": "CEDI-ORIGEN"},
@@ -246,7 +186,7 @@ class TestDashboard:
         content = generar_plantilla_excel()
         response = client.post(
             "/api/dashboard/carga-excel",
-            files={"archivo": ("test.xlsx", content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+            files={"archivo": ("test.xlsx", content, XLSX_MIME)},
         )
         assert response.status_code == 200
         assert response.json()["creadas"] >= 1

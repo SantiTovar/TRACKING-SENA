@@ -18,6 +18,7 @@ templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 @router.get("/web/escaneo", response_class=HTMLResponse)
 def mostrar_formulario_escaneo(request: Request):
+    """Muestra el formulario web de escaneo (GET)."""
     return templates.TemplateResponse(
         request=request,
         name="escaneo_web.html",
@@ -33,6 +34,7 @@ def procesar_escaneo(
     observaciones: str = Form(""),
     db: Session = Depends(get_db),
 ):
+    """Procesa el formulario de escaneo (POST) y muestra el resultado o el error."""
     contexto = {
         "numero_oc": numero_oc,
         "punto_escaneo": punto_escaneo,

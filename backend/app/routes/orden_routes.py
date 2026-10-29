@@ -1,4 +1,14 @@
-"""Rutas REST para órdenes de compra."""
+"""Controlador REST del módulo de Órdenes de Compra (OC).
+
+Expone los endpoints ``/api/ordenes``. Cada ruta valida la entrada con los
+esquemas Pydantic, exige sesión cuando corresponde (``get_current_user``) y
+delega la lógica de negocio en ``TrackingService``.
+
+Métodos HTTP usados:
+    * GET    -> consultar (listar, detalle, línea de tiempo).
+    * POST   -> crear una OC o registrar un escaneo.
+    * PATCH  -> avanzar parcialmente el estado de una OC existente.
+"""
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
@@ -24,7 +34,7 @@ router = APIRouter(prefix="/api/ordenes", tags=["Órdenes de Compra"])
 
 @router.get("/estados", response_model=list[EstadoLogisticoOut])
 def listar_estados():
-    """Catálogo de hitos logísticos en orden secuencial."""
+    """Devuelve el catálogo de los 6 hitos logísticos en orden secuencial."""
     return [
         EstadoLogisticoOut(
             codigo=e["codigo"],
@@ -41,6 +51,7 @@ def listar_ordenes(
     db: Session = Depends(get_db),
     _usuario: Usuario = Depends(get_current_user),
 ):
+    """Lista todas las OC en formato resumen (requiere sesión)."""
     return TrackingService(db).listar_ordenes()
 
 
@@ -50,6 +61,7 @@ def crear_orden(
     db: Session = Depends(get_db),
     _usuario: Usuario = Depends(get_current_user),
 ):
+    """Registra una nueva OC y responde 201 con su detalle."""
     return TrackingService(db).crear_orden(datos)
 
 
@@ -59,7 +71,7 @@ def registrar_escaneo(
     db: Session = Depends(get_db),
     _usuario: Usuario = Depends(get_current_user),
 ):
-    """Actualiza tracking al leer el código de barras de la OC en un punto logístico."""
+    """Avanza la OC al leer su código de barras en un punto logístico."""
     return TrackingService(db).registrar_escaneo(
         body.numero_oc,
         punto_escaneo=body.punto_escaneo,
@@ -68,12 +80,14 @@ def registrar_escaneo(
     )
 
 
+
 @router.get("/{orden_id}", response_model=OrdenCompraOut)
 def obtener_orden(
     orden_id: int,
     db: Session = Depends(get_db),
     _usuario: Usuario = Depends(get_current_user),
 ):
+    """Devuelve el detalle de una OC por su id interno (requiere sesión)."""
     return TrackingService(db).obtener_orden_por_id(orden_id)
 
 
@@ -83,12 +97,17 @@ def obtener_por_numero(
     db: Session = Depends(get_db),
     _usuario: Usuario = Depends(get_current_user),
 ):
+    """Devuelve el detalle de una OC por su número (requiere sesión)."""
     return TrackingService(db).obtener_orden_por_numero(numero_oc)
 
 
 @router.get("/numero/{numero_oc}/timeline", response_model=TrackingTimelineOut)
 def obtener_timeline(numero_oc: str, db: Session = Depends(get_db)):
-    """Consulta pública: no requiere sesión (es el tracking de cara al cliente)."""
+    """Consulta pública de la línea de tiempo de una OC.
+
+    No requiere sesión: es el tracking que consultan las tiendas o clientes
+    desde ``tracking.html`` con el número de la orden.
+    """
     return TrackingService(db).obtener_timeline(numero_oc)
 
 
@@ -99,6 +118,7 @@ def avanzar_estado(
     db: Session = Depends(get_db),
     _usuario: Usuario = Depends(get_current_user),
 ):
+    """Avanza manualmente la OC al siguiente hito desde el panel."""
     return TrackingService(db).avanzar_estado(
         orden_id,
         observaciones=body.observaciones,

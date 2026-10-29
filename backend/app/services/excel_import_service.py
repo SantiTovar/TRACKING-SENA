@@ -62,10 +62,14 @@ def generar_plantilla_excel() -> bytes:
 
 
 class ExcelImportService:
+    """Carga masiva de órdenes de compra desde un archivo Excel."""
+
     def __init__(self, db: Session):
+        """Recibe la sesión de base de datos de la petición."""
         self.db = db
 
     def importar(self, archivo: UploadFile) -> CargaMasivaResultado:
+        """Lee el Excel fila a fila, crea las OC válidas y reporta los errores."""
         if not archivo.filename or not archivo.filename.endswith((".xlsx", ".xls")):
             raise HTTPException(400, "Solo se aceptan archivos .xlsx")
 
@@ -110,11 +114,15 @@ class ExcelImportService:
 
             try:
                 numero_oc = str(row[col_map["numero_oc"]]).strip()
-                proveedor_codigo = str(row[col_map.get("proveedor_codigo", -1)] or "").strip().upper()
+                proveedor_codigo = (
+                    str(row[col_map.get("proveedor_codigo", -1)] or "").strip().upper()
+                )
                 tienda_codigo = str(row[col_map.get("tienda_codigo", -1)] or "").strip().upper()
 
                 if not proveedor_codigo or not tienda_codigo:
-                    errores.append(f"Fila {num_fila}: proveedor_codigo y tienda_codigo son obligatorios")
+                    errores.append(
+                        f"Fila {num_fila}: proveedor_codigo y tienda_codigo son obligatorios"
+                    )
                     continue
 
                 proveedor = (

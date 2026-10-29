@@ -4,6 +4,7 @@ import logging
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -11,6 +12,8 @@ from fastapi.staticfiles import StaticFiles
 from app import database
 from app.config import settings
 from app.database import Base
+from app.migrate import run_migrations
+
 from app.models import (
     Agrupacion,
     ConfigTransito,
@@ -21,10 +24,10 @@ from app.models import (
     Tienda,
     Usuario,
 )
-from app.migrate import run_migrations
 from app.routes import auth_router, catalogo_router, dashboard_router, orden_router
 from app.seed import seed_admin_user, seed_catalogos, seed_estados_logisticos
 from app.services.transito_service import seed_config_transito
+from app.validation_messages import traducir_errores
 
 logging.basicConfig(
     level=logging.DEBUG if settings.debug else logging.INFO,
@@ -55,8 +58,18 @@ app.include_router(catalogo_router)
 app.include_router(dashboard_router)
 
 
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    """Responde 422 con los errores de validación traducidos a español."""
+    return JSONResponse(
+        status_code=422,
+        content={"detail": traducir_errores(exc.errors())},
+    )
+
+
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception):
+    """Captura errores no controlados, los registra en el log y responde 500 genérico."""
     logger.exception("Error en %s %s", request.method, request.url.path)
     return JSONResponse(
         status_code=500,
@@ -66,6 +79,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 @app.on_event("startup")
 def on_startup():
+    """Crea tablas, aplica migraciones y siembra catálogos y usuario admin al iniciar."""
     Base.metadata.create_all(bind=database.engine)
     run_migrations()
     db = database.SessionLocal()
@@ -80,6 +94,7 @@ def on_startup():
 
 @app.get("/api/health")
 def health_check():
+    """Verifica que el servicio esté activo e indica el motor de base de datos en uso."""
     return {
         "status": "ok",
         "service": "tracking-logistico-oc",

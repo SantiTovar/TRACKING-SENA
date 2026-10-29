@@ -26,6 +26,7 @@ def login(
     response: Response,
     db: Session = Depends(get_db),
 ):
+    """Valida credenciales, aplica límite de intentos y entrega la cookie de sesión JWT."""
     ip = request.client.host if request.client else "desconocido"
     clave_limite = f"{ip}:{datos.username.strip().lower()}"
 
@@ -61,12 +62,14 @@ def login(
 
 @router.post("/logout")
 def logout(response: Response):
+    """Cierra la sesión eliminando la cookie del token."""
     response.delete_cookie(COOKIE_NAME, path="/")
     return {"mensaje": "Sesión cerrada."}
 
 
 @router.get("/me", response_model=UsuarioOut)
 def me(usuario: Usuario = Depends(get_current_user)):
+    """Devuelve los datos del usuario autenticado."""
     return usuario
 
 
@@ -76,6 +79,7 @@ def cambiar_password(
     usuario: Usuario = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """Cambia la contraseña del usuario tras verificar la contraseña actual."""
     if not verify_password(datos.password_actual, usuario.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

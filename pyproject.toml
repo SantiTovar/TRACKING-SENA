@@ -1,0 +1,27 @@
+# Estándar de codificación de Tracking Logístico (verificado con Ruff).
+# Ver ESTANDAR_CODIFICACION.md para la explicación de cada regla.
+[tool.ruff]
+line-length = 100          # PEP 8 permite hasta 99-100 si el equipo lo acuerda
+target-version = "py311"
+extend-exclude = ["venv", ".venv"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle: estilo PEP 8
+    "F",        # pyflakes: imports sin uso, nombres no definidos, variables muertas
+    "N",        # pep8-naming: snake_case, PascalCase, MAYÚSCULAS
+    "D",        # pydocstyle: docstrings PEP 257
+    "I",        # isort: orden de imports
+]
+ignore = [
+    "D203", "D213",   # estilo de docstring Google (resumen en la primera línea)
+    "D401",           # "modo imperativo" aplica a docstrings en inglés
+    "D413",           # sin línea en blanco obligatoria al final del docstring
+    "D104",           # __init__.py de paquetes sin docstring obligatorio
+]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/*" = ["D"]   # en pruebas el nombre del test describe el caso
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]

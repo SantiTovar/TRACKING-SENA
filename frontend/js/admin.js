@@ -38,11 +38,28 @@ document.addEventListener("DOMContentLoaded", async () => {
         await cargarTablaProveedores(e.target.value);
     }, 300));
 
-    document.getElementById("fecha_creacion").valueAsDate = new Date();
+    /** Fecha de hoy en formato AAAA-MM-DD (hora local), para el límite del calendario. */
+    function hoyIso() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    const inputFecha = document.getElementById("fecha_creacion");
+    inputFecha.max = hoyIso(); // no se permiten fechas futuras
+    inputFecha.value = hoyIso();
 
     async function onCrearOc(event) {
         event.preventDefault();
-        const formData = new FormData(event.target);
+        const form = event.target;
+        // Validación en el navegador: marca en rojo los campos inválidos y
+        // muestra el mensaje de cada uno. Si algo falla, no se llama a la API.
+        if (!form.checkValidity()) {
+            form.classList.add("was-validated");
+            mostrarAlerta("Revise los campos marcados en rojo.", "warning");
+            return;
+        }
+        form.classList.remove("was-validated");
+        const formData = new FormData(form);
         try {
             const payload = {
                 numero_oc: formData.get("numero_oc"),
@@ -73,8 +90,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 `OC ${orden.numero_oc} creada. Entrega estimada: ${formatearFecha(orden.fecha_entrega_estimada)} (${orden.dias_transito_estimado} días)`,
                 "success"
             );
-            event.target.reset();
-            document.getElementById("fecha_creacion").valueAsDate = new Date();
+            form.reset();
+            inputFecha.value = hoyIso();
             await cargarOrdenes();
         } catch (error) {
             mostrarAlerta(error.message, "danger");
@@ -295,12 +312,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         return new Date(fechaIso + "T00:00:00").toLocaleDateString("es-CO", { year: "numeric", month: "short", day: "numeric" });
     }
 
+    let temporizadorAlerta = null;
+
     function mostrarAlerta(mensaje, tipo) {
+        // Cancelar el cierre automático de la alerta anterior para que no
+        // borre la nueva antes de tiempo.
+        clearTimeout(temporizadorAlerta);
         alertContainer.innerHTML = `
             <div class="alert alert-${tipo} alert-dismissible fade show">${escapeHtml(mensaje)}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>`;
-        setTimeout(() => { alertContainer.innerHTML = ""; }, 6000);
+        temporizadorAlerta = setTimeout(() => { alertContainer.innerHTML = ""; }, 6000);
     }
 
     function debounce(fn, ms) {
