@@ -36,7 +36,7 @@
 @media (max-width: 1150px) { .grid { grid-template-columns: 1fr; } }
 
 /* ---------- bandeja ---------- */
-.tray { background: var(--paper); border-radius: 2px; box-shadow: 0 1px 0 var(--rule); min-width: 0; }
+.tray { background: var(--paper); border-radius: 2px; box-shadow: 0 0 0 1px var(--rule-soft); min-width: 0; }
 .tray-head { display: flex; align-items: flex-end; flex-wrap: wrap; padding: 14px 18px 0; border-bottom: 1px solid var(--rule); }
 .tray-head h2 { font-size: 20px; font-weight: 600; margin: 0 34px 14px 0; letter-spacing: -0.02em; line-height: 1.1; }
 .tray-head h2 small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-3); letter-spacing: 0; margin-top: 3px; }
@@ -157,7 +157,7 @@ input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--navy); cur
 .move li button:hover b { text-decoration: underline; text-underline-offset: 2px; }
 .move .none { padding: 10px 0 12px; font-size: 12.5px; border-top: 1px solid var(--navy-line); }
 
-.sites { background: var(--paper); border-radius: 2px; padding: 12px 14px 10px; box-shadow: 0 1px 0 var(--rule); }
+.sites { background: var(--paper); border-radius: 2px; padding: 12px 14px 10px; box-shadow: 0 0 0 1px var(--rule-soft); }
 .sites h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
 .sites h3 span { font-weight: 400; color: var(--ink-3); font-size: 12px; }
 .site { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; background: none; border: 0; text-align: left; padding: 6px 0; border-top: 1px solid var(--rule-soft); cursor: pointer; color: var(--ink); }
@@ -178,11 +178,11 @@ input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--navy); cur
 .flow-title h3 { margin: 0; font-size: 13px; font-weight: 600; }
 .flow-title p { margin: 0; color: var(--ink-3); font-size: 12px; }
 .flow { display: flex; align-items: stretch; }
-.stage { flex: 1 1 0; position: relative; background: var(--paper); border: 0; text-align: left; padding: 10px 12px 10px 22px; margin-right: 3px; cursor: pointer; color: var(--ink);
+.stage { flex: 1 1 0; position: relative; background: var(--paper-2); border: 0; text-align: left; padding: 10px 12px 10px 22px; margin-right: 3px; cursor: pointer; color: var(--ink);
          clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%); min-width: 0; }
 .stage:first-child { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); padding-left: 14px; }
 .stage:last-child { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 50%); margin-right: 0; }
-.stage:hover:not(:disabled) { background: #fff; }
+.stage:hover:not(:disabled) { background: #E9E7E1; }
 .stage:disabled { cursor: default; }
 .stage[aria-pressed="true"] { background: var(--navy); color: #fff; }
 .stage[aria-pressed="true"] .sl, .stage[aria-pressed="true"] .sx { color: var(--on-navy-2); }
@@ -196,7 +196,7 @@ input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--navy); cur
 
 /* ---------- agrupaciones ---------- */
 .groups { margin: 18px 0 26px; }
-.groups .tbl-wrap { background: var(--paper); box-shadow: 0 1px 0 var(--rule); border-radius: 2px; }
+.groups .tbl-wrap { background: var(--paper); box-shadow: 0 0 0 1px var(--rule-soft); border-radius: 2px; }
 .groups table.t tbody tr { cursor: default; }
 .groups .vacio { background: var(--paper); padding: 16px 18px; color: var(--ink-2); border-radius: 2px; }
 
