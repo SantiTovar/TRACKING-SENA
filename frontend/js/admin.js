@@ -205,25 +205,21 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return;
             }
             tbody.innerHTML = ordenes.map((o) => {
-                const alerta = calcularAlerta(o);
+                const u = urgenciaOC(o);
+                const final = o.estado_actual === ESTADO_FINAL;
                 return `
                 <tr>
                     <td><span class="oc-badge">${escapeHtml(o.numero_oc)}</span></td>
-                    <td><span class="fecha-secundario">${formatearFecha(o.fecha_creacion)}</span></td>
-                    <td><span class="fecha-secundario">${o.fecha_entrega_estimada ? formatearFecha(o.fecha_entrega_estimada) : "—"}</span></td>
-                    <td>${escapeHtml(o.tienda_nombre)}</td>
-                    <td>${escapeHtml(o.proveedor_nombre)}</td>
-                    <td>
-                        <span class="estado-pill estado-alerta-${alerta.css} d-block mb-1 text-center">${alerta.icon} ${alerta.label}</span>
-                        <small class="text-secondary d-block text-center" style="font-size:0.7rem">${escapeHtml(o.nombre_estado_actual)}</small>
-                    </td>
-                    <td>${barraProgreso(o.estado_actual)}</td>
-                    <td>
-                        <button class="btn btn-sm btn-outline-primary btn-avanzar"
-                            data-id="${o.id}" data-oc="${escapeHtml(o.numero_oc)}"
-                            ${o.estado_actual === "TRANSPORTE_FINAL" ? "disabled" : ""}>
-                            <i class="bi bi-arrow-right-circle"></i>
-                        </button>
+                    <td><span class="fecha-secundario">${fechaCorta(o.fecha_creacion)}</span></td>
+                    <td><span class="fecha-secundario${u.nivel === "vencida" ? " text-vencida" : ""}">${fechaCorta(o.fecha_entrega_estimada)}</span></td>
+                    <td title="${escapeHtml(o.tienda_nombre)}">${escapeHtml(o.tienda_nombre)}</td>
+                    <td title="${escapeHtml(o.proveedor_nombre)}">${escapeHtml(o.proveedor_nombre)}</td>
+                    <td><span class="urg ${u.nivel}" title="${u.largo}">${u.texto}</span></td>
+                    <td><div class="hl-wrap">${lineaHitosHTML(o.estado_actual, u.nivel)}<span class="hl-lbl">${nombreCortoHito(o.estado_actual)}</span></div></td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-primary btn-avanzar"
+                            data-id="${o.id}" data-oc="${escapeHtml(o.numero_oc)}" data-estado="${o.estado_actual}"
+                            ${final ? "disabled" : ""}>${final ? "Entregada" : "Avanzar"}</button>
                     </td>
                 </tr>`;
             }).join("");
@@ -234,29 +230,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         } catch (error) {
             mostrarAlerta(error.message, "danger");
         }
-    }
-
-    function calcularAlerta(o) {
-        if (o.estado_actual === 'CANCELADO') {
-            return { label: 'Cancelado', css: 'cancelado', icon: '⚫' };
-        }
-        if (o.estado_actual === 'TRANSPORTE_FINAL') {
-            return { label: 'Entregado', css: 'entregado', icon: '🟢' };
-        }
-        
-        if (o.fecha_entrega_estimada) {
-            const hoy = new Date();
-            const entrega = new Date(o.fecha_entrega_estimada + "T00:00:00");
-            const diffTime = entrega - hoy;
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            
-            if (diffDays < 0) {
-                return { label: 'Retrasado', css: 'retrasado', icon: '🔴' };
-            } else if (diffDays <= 2) {
-                return { label: 'Riesgo de retraso', css: 'riesgo', icon: '🟡' };
-            }
-        }
-        return { label: 'En proceso', css: 'proceso', icon: '🔵' };
     }
 
     async function cargarTablaTiendas(q = "") {
@@ -288,24 +261,34 @@ document.addEventListener("DOMContentLoaded", async () => {
             </tr>`).join("");
     }
 
-    async function avanzarOrden(btn) {
-        const obs = prompt(`Observaciones para ${btn.dataset.oc} (opcional):`, "");
-        if (obs === null) return;
+    // Avanzar una OC: pide una observación opcional en un modal (antes era prompt()).
+    const modalAvanzar = new bootstrap.Modal(document.getElementById("modal-avanzar"));
+    let ordenPorAvanzar = null;
+
+    function avanzarOrden(btn) {
+        ordenPorAvanzar = btn.dataset;
+        const i = HITOS_OC.findIndex((h) => h.codigo === btn.dataset.estado);
+        const sig = HITOS_OC[i + 1];
+        document.getElementById("modal-avanzar-titulo").textContent = `Avanzar ${btn.dataset.oc}`;
+        document.getElementById("modal-avanzar-sub").textContent = sig ? `De ${nombreCortoHito(btn.dataset.estado)} a ${sig.corto}` : "";
+        document.getElementById("modal-avanzar-obs").value = "";
+        modalAvanzar.show();
+    }
+
+    document.getElementById("modal-avanzar").addEventListener("shown.bs.modal", () => document.getElementById("modal-avanzar-obs").focus());
+    document.getElementById("modal-avanzar-ok").addEventListener("click", async () => {
+        if (!ordenPorAvanzar) return;
+        const obs = document.getElementById("modal-avanzar-obs").value.trim();
+        const { id, oc } = ordenPorAvanzar;
+        modalAvanzar.hide();
         try {
-            await API.avanzarEstado(btn.dataset.id, { observaciones: obs || null, usuario: "admin" });
-            mostrarAlerta(`${btn.dataset.oc} avanzó al siguiente hito.`, "success");
+            await API.avanzarEstado(id, { observaciones: obs || null, usuario: "admin" });
+            mostrarAlerta(`${oc} avanzó al siguiente hito.`, "success");
             await cargarOrdenes();
         } catch (error) {
             mostrarAlerta(error.message, "danger");
         }
-    }
-
-    function barraProgreso(estadoActual) {
-        const estados = ["CREACION","CEDI_ORIGEN","TRANSPORTE_INTERNACIONAL","TRANSPORTE_CEDI_NACIONAL","PROCESAMIENTO_CEDI","TRANSPORTE_FINAL"];
-        const idx = estados.indexOf(estadoActual);
-        const pct = Math.round(((idx + 1) / estados.length) * 100);
-        return `<div class="progress progress-sm"><div class="progress-bar" style="width:${pct}%"></div></div>`;
-    }
+    });
 
     function formatearFecha(fechaIso) {
         if (!fechaIso) return "—";

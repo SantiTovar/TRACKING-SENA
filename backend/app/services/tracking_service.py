@@ -95,6 +95,30 @@ def _historial_a_out(registro: HistorialTracking) -> HistorialOut:
     )
 
 
+# Textos que el sistema escribe solo en el historial; no son novedades del usuario.
+_NOTAS_AUTOMATICAS = ("Orden registrada.", "Escaneo en ")
+
+
+def _ultima_observacion(orden: OrdenCompra) -> str | None:
+    """Devuelve la novedad más reciente escrita por un usuario en el hito actual.
+
+    Se ignoran las notas automáticas (registro de la OC, escaneo sin comentario)
+    y las de hitos anteriores, para que el cuadro general muestre solo lo que
+    afecta a la OC hoy.
+    """
+    notas = [
+        h
+        for h in orden.historial
+        if h.estado == orden.estado_actual
+        and h.observaciones
+        and h.observaciones.strip()
+        and not h.observaciones.startswith(_NOTAS_AUTOMATICAS)
+    ]
+    if not notas:
+        return None
+    return max(notas, key=lambda h: (h.fecha_registro, h.id)).observaciones.strip()
+
+
 def _valor_a_float(valor) -> float | None:
     """Convierte el valor declarado (Decimal en BD) a float para el JSON."""
     return float(valor) if valor else None
@@ -177,6 +201,7 @@ class TrackingService:
                 joinedload(OrdenCompra.tienda),
                 joinedload(OrdenCompra.proveedor),
                 joinedload(OrdenCompra.agrupacion),
+                joinedload(OrdenCompra.historial),
             )
             .order_by(OrdenCompra.created_at.desc())
             .all()
@@ -196,6 +221,10 @@ class TrackingService:
                 agrupacion_codigo=o.agrupacion.codigo if o.agrupacion else None,
                 dias_transito_estimado=o.dias_transito_estimado,
                 fecha_entrega_estimada=o.fecha_entrega_estimada,
+                tienda_codigo=o.tienda.codigo,
+                tienda_ciudad=o.tienda.ciudad,
+                proveedor_pais=o.proveedor.pais,
+                ultima_observacion=_ultima_observacion(o),
             )
             for o in ordenes
         ]

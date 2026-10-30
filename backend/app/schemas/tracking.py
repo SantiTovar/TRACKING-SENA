@@ -207,6 +207,11 @@ class OrdenResumenOut(BaseModel):
     agrupacion_codigo: str | None = None
     dias_transito_estimado: int | None = None
     fecha_entrega_estimada: date | None = None
+    # Datos extra para el cuadro general (bandeja de pendientes).
+    tienda_codigo: str | None = None
+    tienda_ciudad: str | None = None
+    proveedor_pais: str | None = None
+    ultima_observacion: str | None = None
 
     model_config = {"from_attributes": True}
 

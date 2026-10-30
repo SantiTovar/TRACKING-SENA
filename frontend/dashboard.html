@@ -1,165 +1,175 @@
 <!DOCTYPE html>
 <html lang="es">
-
-<!-- HEAD -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cuadro General — Tracking Logistico</title>
-    <meta name="description" content="Resumen operativo de órdenes de compra, agrupaciones y métricas logísticas.">
+    <title>Cuadro General — Tracking Logístico</title>
+    <meta name="description" content="Bandeja de órdenes de compra vencidas y por vencer, con el flujo logístico y la carga desde Excel.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;600&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="css/dashboard-dark.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+    <link href="css/tablero.css" rel="stylesheet">
 </head>
 <body>
 
-<!-- NAVBAR -->
-<nav class="dash-nav">
-    <a href="index.html" class="dash-nav-brand">Tracking<span>Logistico</span></a>
-    <ul class="dash-nav-links">
-        <li><a href="dashboard.html" class="active">Cuadro General</a></li>
-        <li><a href="admin.html">Admin</a></li>
-        <li><a href="tracking.html">Tracking</a></li>
-        <li id="auth-status-item"></li>
-    </ul>
+<!-- BARRA SUPERIOR -->
+<nav class="top" aria-label="Principal">
+    <div class="top-in">
+        <a href="index.html" class="brand">Tracking Logístico</a>
+        <ul class="dash-nav-links">
+            <li><a href="dashboard.html" aria-current="page">Cuadro general</a></li>
+            <li><a href="admin.html">Administración</a></li>
+            <li><a href="tracking.html">Consultar OC</a></li>
+        </ul>
+        <div class="sync">Datos de las <b class="mono" id="sync-hora">—</b> <span id="sync-hace"></span>
+            <button type="button" id="btn-actualizar">Actualizar</button></div>
+        <div class="user" id="auth-status-item"></div>
+    </div>
 </nav>
 
-<main class="dash-main">
-
-    <!-- ALERTA DEL SISTEMA -->
+<div class="wrap">
     <div id="alert-container"></div>
 
-    <!-- ENCABEZADO DE PÁGINA -->
-    <header class="page-header">
-        <div class="page-eyebrow">Sistema de seguimiento logístico</div>
-        <div class="page-title">Cuadro General</div>
-    </header>
-
-    <!-- ÁREA KPI -->
-    <div class="kpi-area" id="kpi-cards">
-
-        <!-- Zona 1: número principal -->
-        <div class="kpi-hero">
-            <div class="kpi-hero-number" id="kpi-total-ocs">—</div>
-            <div class="kpi-hero-label">Órdenes activas</div>
-        </div>
-
-        <!-- Zona 2: métricas secundarias en filas -->
-        <div class="kpi-list">
-            <div class="kpi-row">
-                <span class="kpi-row-label">Agrupaciones</span>
-                <span class="kpi-row-value" id="kpi-agrupaciones">—</span>
-            </div>
-            <div class="kpi-row">
-                <span class="kpi-row-label">Tiendas destino</span>
-                <span class="kpi-row-value" id="kpi-tiendas">—</span>
-            </div>
-            <div class="kpi-row">
-                <span class="kpi-row-label">En tránsito</span>
-                <span class="kpi-row-value" id="kpi-transito">—</span>
-            </div>
-            <div class="kpi-row">
-                <span class="kpi-row-label">Total unidades</span>
-                <span class="kpi-row-value" id="kpi-unidades">—</span>
-            </div>
-        </div>
-
-        <!-- Zona 3: valor monetario -->
-        <div class="kpi-value-block">
-            <div class="kpi-money" id="kpi-valor">—</div>
-            <div class="kpi-money-label">Valor declarado</div>
+    <!-- FRANJA DE VOLUMEN -->
+    <div class="strip" id="kpi-cards">
+        <h1>Cuadro general<span id="hoy-fecha"></span></h1>
+        <span><span class="n" id="kpi-total-ocs">—</span>OC activas</span>
+        <span><span class="n" id="kpi-unidades">—</span>unidades en camino</span>
+        <span><span class="n" id="kpi-transito">—</span>en tránsito internacional</span>
+        <span><span class="n" id="kpi-aduana">—</span>en aduana</span>
+        <span><span class="n" id="kpi-valor">—</span>valor declarado</span>
+        <span><span class="n" id="kpi-agrupaciones">—</span>agrupaciones, <span class="n" id="kpi-tiendas">—</span>tiendas</span>
+        <div class="acts">
+            <button class="btn-t" type="button" id="btn-exportar">Exportar bandeja</button>
+            <button class="btn-t" type="button" id="btn-abrir-carga">Cargar Excel</button>
         </div>
     </div>
 
-    <!-- GRID DE GRÁFICOS -->
-    <div class="charts-grid">
+    <div class="grid">
+        <!-- BANDEJA DE PENDIENTES -->
+        <section class="tray" id="bandeja" aria-label="Bandeja de pendientes">
+            <div class="tray-head" role="tablist">
+                <h2>Pendientes de hoy<small>Lo que hay que mover primero</small></h2>
+                <button role="tab" class="tab red" data-tab="vencidas" type="button">
+                    <span class="big" id="n-vencidas">—</span><span class="lbl">vencidas</span>
+                    <span class="split"><em class="r" id="peor-atraso"></em></span></button>
+                <button role="tab" class="tab orange" data-tab="riesgo" type="button">
+                    <span class="big" id="n-riesgo">—</span><span class="lbl">vencen en 5 días o menos</span>
+                    <span class="split"><em class="o" id="n-urgentes"></em> <em class="y" id="n-proximas"></em></span></button>
+                <button role="tab" class="tab plain" data-tab="activas" type="button">
+                    <span class="big" id="n-activas">—</span><span class="lbl">todas las activas</span>
+                    <span class="split" id="n-enfecha"></span></button>
+                <div class="units"><b id="unidades-lista">—</b><span id="unidades-lbl">unidades atrasadas o por vencer</span></div>
+            </div>
 
-        <div class="chart-primary">
-            <div class="section-label">Distribución por estado</div>
-            <div style="position:relative; flex:1; min-height:260px;">
-                <canvas id="chart-estados"></canvas>
-            </div>
-        </div>
+            <div id="franja-vencidas"></div>
 
-        <div class="chart-sidebar">
-            <div class="chart-sidebar-item">
-                <div class="section-label">Por proveedor</div>
-                <div style="position:relative; height:100px;">
-                    <canvas id="chart-proveedores"></canvas>
+            <div class="tools" id="tools-normal">
+                <div class="search">
+                    <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l3.5 3.5" stroke-linecap="round"/></svg>
+                    <input class="field" id="f-buscar" placeholder="Buscar OC, proveedor, tienda u observación" aria-label="Buscar">
                 </div>
+                <label class="sel">Hito <select id="f-hito"><option value="">Todos</option></select></label>
+                <label class="sel">Destino <select id="f-destino"><option value="">Todos</option></select></label>
+                <label class="sel">Origen <select id="f-origen"><option value="">Todos</option><option value="imp">Importación</option><option value="nac">Nacional</option></select></label>
+                <button class="linkbtn" type="button" id="btn-quitar-filtros" hidden>Quitar filtros</button>
             </div>
-            <div class="chart-sidebar-item">
-                <div class="section-label">Tiempos promedio (días)</div>
-                <div style="position:relative; height:100px;">
-                    <canvas id="chart-tiempos"></canvas>
-                </div>
+            <div class="tools marking" id="tools-marcadas" hidden>
+                <span class="marked-count"><span class="mono" id="n-marcadas">0</span> OC marcadas</span>
+                <button class="btn-t solid" type="button" id="btn-lote-guias">Descargar guías</button>
+                <button class="btn-t" type="button" id="btn-lote-avanzar">Avanzar al siguiente hito</button>
+                <button class="btn-t" type="button" id="btn-lote-exportar">Exportar</button>
+                <div class="end"><button class="linkbtn" type="button" id="btn-quitar-marcas">Quitar marcas</button></div>
             </div>
-            <div class="chart-sidebar-item">
-                <div class="section-label">Por ciudad</div>
-                <div style="position:relative; height:100px;">
-                    <canvas id="chart-ciudades"></canvas>
-                </div>
+
+            <div id="tabla-bandeja"></div>
+
+            <div class="foot">
+                <span id="contador"></span>
+                <nav class="pages" id="paginas" aria-label="Páginas"></nav>
             </div>
-        </div>
+        </section>
+
+        <!-- COLUMNA LATERAL -->
+        <aside class="side">
+            <section class="move" aria-label="Qué mover hoy">
+                <h3>Qué mover hoy</h3>
+                <p>Sale de las OC vencidas, por vencer y con novedad.</p>
+                <ol id="que-mover"></ol>
+            </section>
+            <section class="sites" aria-label="Sedes destino">
+                <h3>Sedes destino <span>vencidas y activas</span></h3>
+                <div id="lista-sedes"></div>
+            </section>
+            <section class="sites" aria-label="Proveedores">
+                <h3>Proveedores <span>días de tránsito promedio</span></h3>
+                <div id="lista-proveedores"></div>
+            </section>
+        </aside>
     </div>
 
-    <!-- CARGA MASIVA EXCEL -->
-    <div class="upload-area">
-        <div class="upload-left">
-            <div class="section-label">Carga masiva desde Excel</div>
+    <!-- FLUJO -->
+    <section class="flow-wrap" aria-label="Flujo de la operación">
+        <div class="flow-title"><h3>Flujo de la operación</h3><p id="flujo-nota"></p></div>
+        <div class="flow" id="flujo"></div>
+    </section>
 
-            <label class="upload-drop-zone" for="archivo-excel">
-                <i class="bi bi-file-earmark-spreadsheet upload-drop-zone-icon"></i>
-                <div>
-                    <div class="upload-drop-title">Seleccionar archivo .xlsx</div>
-                    <div class="upload-drop-sub">Arrastra y suelta o haz clic aquí</div>
-                </div>
-            </label>
-            <input type="file" id="archivo-excel" accept=".xlsx" class="file-input-hidden">
+    <!-- AGRUPACIONES -->
+    <section class="groups" aria-label="Órdenes por agrupación">
+        <div class="flow-title"><h3>Órdenes por agrupación</h3><p>Embarques o lotes creados en la carga de Excel.</p></div>
+        <div id="agrupaciones-container"></div>
+    </section>
+</div>
 
-            <div class="upload-actions">
-                <button id="btn-cargar-excel" class="btn-primary">
-                    <i class="bi bi-upload"></i> Importar OCs
-                </button>
-                <a href="/api/dashboard/plantilla-excel"
-                   id="btn-plantilla"
-                   class="btn-ghost"
-                   download>
-                    <i class="bi bi-download"></i> Plantilla
-                </a>
-            </div>
-        </div>
-
-        <div class="upload-right" id="resultado-carga">
-            <div class="upload-result-label">Resultado de importación</div>
-            <div class="upload-result-empty">Ninguna importación realizada aún.</div>
-        </div>
-    </div>
-
-    <!-- ÓRDENES POR AGRUPACIÓN -->
-    <div class="orders-section">
-        <div class="section-header">
-            <span class="section-header-label">Órdenes por agrupación</span>
-        </div>
-        <div id="agrupaciones-container">
-            
-        </div>
-    </div>
-
-</main>
-
-<!-- FOOTER -->
-<footer class="dash-footer">
-    Tracking Logistico OC Empresarial — Sistema de seguimiento logístico
+<footer class="app-footer">
+    <div class="wrap">Tracking Logístico OC — SENA ADSO</div>
 </footer>
 
-<!-- SCRIPTS -->
-<script src="js/chart.umd.min.js"></script>
+<!-- CARGA MASIVA (modal) -->
+<div class="scrim" id="carga-scrim" hidden></div>
+<section class="modal" id="carga-modal" role="dialog" aria-modal="true" aria-labelledby="carga-titulo" hidden>
+    <header><div><h3 id="carga-titulo">Cargar órdenes desde Excel</h3><p>Archivo .xlsx con el formato de la plantilla</p></div>
+        <button class="x" type="button" data-cerrar aria-label="Cerrar">×</button></header>
+    <div class="body">
+        <label class="drop" for="archivo-excel">
+            <b id="archivo-nombre">Elegir archivo .xlsx</b>
+            <span>Columnas: numero_oc, codigo_proveedor, codigo_tienda, unidades…</span>
+        </label>
+        <input type="file" id="archivo-excel" accept=".xlsx" hidden>
+        <div id="resultado-carga" class="carga-res"></div>
+    </div>
+    <footer>
+        <a href="/api/dashboard/plantilla-excel" id="btn-plantilla" class="btn-t" download>Descargar plantilla</a>
+        <button type="button" id="btn-cargar-excel" class="btn-t solid">Importar OC</button>
+    </footer>
+</section>
+
+<!-- AVANZAR (modal) -->
+<div class="scrim" id="avanzar-scrim" hidden></div>
+<section class="modal" id="avanzar-modal" role="dialog" aria-modal="true" aria-labelledby="avanzar-titulo" hidden>
+    <header><div><h3 id="avanzar-titulo">Avanzar OC</h3><p id="avanzar-sub"></p></div>
+        <button class="x" type="button" data-cerrar aria-label="Cerrar">×</button></header>
+    <div class="body">
+        <label for="avanzar-obs">Observación (opcional)</label>
+        <textarea id="avanzar-obs" class="field" rows="3" maxlength="500" placeholder="Ej.: levante aprobado, contenedor liberado"></textarea>
+        <div class="list-mini" id="avanzar-lista" hidden></div>
+    </div>
+    <footer>
+        <button type="button" class="btn-t" data-cerrar>Cancelar</button>
+        <button type="button" class="btn-t solid" id="btn-confirmar-avanzar">Avanzar</button>
+    </footer>
+</section>
+
+<!-- DETALLE (panel lateral) -->
+<div class="scrim" id="detalle-scrim" hidden></div>
+<aside class="drawer" id="detalle" role="dialog" aria-modal="true" aria-label="Detalle de la OC" hidden></aside>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
 <script src="js/api.js"></script>
 <script src="js/auth-guard.js"></script>
+<script src="js/urgencia.js"></script>
 <script src="js/dashboard.js"></script>
-
 </body>
 </html>

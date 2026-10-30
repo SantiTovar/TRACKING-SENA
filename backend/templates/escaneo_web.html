@@ -4,29 +4,36 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Escaneo de Orden de Compra — Tracking Logístico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  body { font-family: "Segoe UI", Arial, sans-serif; background: #f5f9f6; margin: 0; padding: 40px 16px; }
-  .card { max-width: 480px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 32px;
-          box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-  h1 { color: #1a5d3a; font-size: 1.4rem; margin-top: 0; }
-  label { display: block; margin: 16px 0 6px; font-weight: 600; color: #1f2a24; }
+  /* Mismo lenguaje visual del frontend: azul marino, gris piedra, IBM Plex. */
+  body { font-family: "IBM Plex Sans", "Segoe UI", Arial, sans-serif; background: #E4E1DA; color: #1D1C19; margin: 0; padding: 40px 16px; font-size: 14px; }
+  .card { max-width: 460px; margin: 0 auto; background: #F7F6F2; border-radius: 4px; border-top: 4px solid #16294D; padding: 24px 26px 26px;
+          box-shadow: 0 1px 0 #D3CEC4; }
+  h1 { color: #1D1C19; font-size: 18px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: #847F75; font-size: 12.5px; margin: 0 0 8px; }
+  label { display: block; margin: 14px 0 5px; font-weight: 500; font-size: 12px; color: #514D45; }
   input, select, textarea {
-    width: 100%; padding: 10px; border: 1px solid #cfd8d2; border-radius: 6px; font-size: 1rem;
-    box-sizing: border-box;
+    width: 100%; padding: 9px 10px; border: 1px solid #D3CEC4; border-radius: 3px; font: inherit; font-size: 14px;
+    box-sizing: border-box; background: #fff; color: #1D1C19;
   }
+  #numero_oc { font-family: "IBM Plex Mono", monospace; font-size: 16px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #16294D; box-shadow: 0 0 0 2px #DDE4F0; }
   button {
-    margin-top: 20px; width: 100%; padding: 12px; background: #1a5d3a; color: white; border: none;
-    border-radius: 6px; font-size: 1rem; cursor: pointer;
+    margin-top: 20px; width: 100%; padding: 11px; background: #16294D; color: #fff; border: none;
+    border-radius: 3px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
   }
-  button:hover { background: #144a2e; }
-  .mensaje { padding: 14px; border-radius: 8px; margin-bottom: 18px; font-size: 0.95rem; }
-  .mensaje.ok { background: #e6f4ea; color: #1a5d3a; border: 1px solid #b7ddc4; }
-  .mensaje.error { background: #fdecea; color: #a33; border: 1px solid #f3b8b3; }
+  button:hover { background: #0E1C38; }
+  .mensaje { padding: 10px 12px; border-radius: 2px; margin: 12px 0 6px; font-size: 13.5px; border-left: 4px solid; }
+  .mensaje.ok { background: #E6EFE5; color: #1F4A23; border-color: #2F6B34; }
+  .mensaje.error { background: #F8E3E0; color: #7E1712; border-color: #C8221A; }
 </style>
 </head>
 <body>
   <div class="card">
-    <h1>📦 Registrar escaneo de Orden de Compra</h1>
+    <h1>Registrar escaneo</h1>
+    <p class="sub">Escanea o escribe el número de la OC; pasa a su siguiente hito.</p>
 
     {% if error %}
       <div class="mensaje error">{{ error }}</div>
@@ -41,7 +48,7 @@
 
     <form method="post" action="/web/escaneo">
       <label for="numero_oc">Número de OC</label>
-      <input type="text" id="numero_oc" name="numero_oc" placeholder="OC-1001" required
+      <input type="text" id="numero_oc" name="numero_oc" placeholder="4500081234" required
              value="{{ numero_oc or '' }}">
 
       <label for="punto_escaneo">Punto de escaneo</label>

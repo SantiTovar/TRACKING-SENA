@@ -49,12 +49,12 @@ document.addEventListener("DOMContentLoaded", () => {
         
         document.getElementById("oc-dias").textContent =
             data.dias_transito_estimado != null
-                ? `${data.dias_transito_estimado} días`
+                ? `${data.dias_transito_estimado} días de emisión a entrega`
                 : "—";
 
         // Cargar Badge de Alerta (Semáforo)
         document.getElementById("oc-alerta-badge").innerHTML = 
-            `<span class="estado-alerta-pill estado-alerta-${alerta.css}">${alerta.icon} ${alerta.label}</span>`;
+            `<span class="estado-alerta-pill estado-alerta-${alerta.css}">${alerta.label}</span>`;
 
         // Renderizar hitos con la clase de alerta para el hito activo
         const container = document.getElementById("timeline-hitos");
@@ -122,44 +122,27 @@ document.addEventListener("DOMContentLoaded", () => {
         return map[estado] || estado;
     }
 
+    /** Semáforo de la OC con la escala compartida (js/urgencia.js). */
     function calcularAlerta(data) {
-        if (data.estado_actual === 'CANCELADO') {
-            return { label: 'Cancelado', css: 'cancelado', icon: '⚫' };
-        }
-        if (data.estado_actual === 'TRANSPORTE_FINAL') {
-            return { label: 'Entregado', css: 'entregado', icon: '🟢' };
-        }
-        
-        if (data.fecha_entrega_estimada) {
-            const hoy = new Date();
-            const entrega = new Date(data.fecha_entrega_estimada + "T00:00:00");
-            const diffTime = entrega - hoy;
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            
-            if (diffDays < 0) {
-                return { label: 'Retrasado', css: 'retrasado', icon: '🔴' };
-            } else if (diffDays <= 2) {
-                return { label: 'Riesgo de retraso', css: 'riesgo', icon: '🟡' };
-            }
-        }
-        return { label: 'En proceso', css: 'proceso', icon: '🔵' };
+        const u = urgenciaOC(data);
+        const css = { vencida: "vencida", urgente: "urgente", proxima: "proxima", entregada: "entregado", cancelada: "cancelado" }[u.nivel] || "proceso";
+        return { label: u.largo, css };
     }
 
     function formatearFecha(fechaIso) {
-        return new Date(fechaIso + "T00:00:00").toLocaleDateString("es-CO", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-        });
+        return fechaCorta(fechaIso);
     }
 
     function formatearFechaHora(fechaIso) {
-        return new Date(fechaIso).toLocaleString("es-CO", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-        });
+        const d = new Date(fechaIso);
+        const dos = (n) => String(n).padStart(2, "0");
+        return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
+    }
+
+    // Permite abrir la consulta directamente: tracking.html?oc=4500081234
+    const ocInicial = new URLSearchParams(location.search).get("oc");
+    if (ocInicial) {
+        inputOc.value = ocInicial;
+        form.requestSubmit();
     }
 });
