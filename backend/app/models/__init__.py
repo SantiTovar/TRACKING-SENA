@@ -2,6 +2,7 @@
 
 from app.models.agrupacion import Agrupacion
 from app.models.config_transito import ConfigTransito
+from app.models.cuenta_servicio import CuentaServicio
 from app.models.estado_logistico import EstadoLogistico
 from app.models.historial_tracking import HistorialTracking
 from app.models.orden_compra import OrdenCompra
@@ -18,4 +19,5 @@ __all__ = [
     "HistorialTracking",
     "ConfigTransito",
     "Usuario",
+    "CuentaServicio",
 ]

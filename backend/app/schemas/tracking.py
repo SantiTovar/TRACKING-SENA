@@ -62,12 +62,27 @@ class TiendaCreate(BaseModel):
     direccion: str | None = None
 
 
+class TiendaUpdate(BaseModel):
+    """Campos opcionales: solo se actualiza lo que el cliente envíe."""
+
+    nombre: str | None = Field(None, min_length=2, max_length=150)
+    ciudad: str | None = Field(None, min_length=2, max_length=100)
+    direccion: str | None = None
+
+
 class ProveedorCreate(BaseModel):
     """Datos de entrada para crear un proveedor (longitudes validadas)."""
 
     codigo: str = Field(..., min_length=2, max_length=20)
     nombre: str = Field(..., min_length=2, max_length=150)
     pais: str = Field(..., min_length=2, max_length=100)
+
+
+class ProveedorUpdate(BaseModel):
+    """Campos opcionales: solo se modifican los que el cliente envía (el código no cambia)."""
+
+    nombre: str | None = Field(None, min_length=2, max_length=150)
+    pais: str | None = Field(None, min_length=2, max_length=100)
 
 
 class ConfigTransitoOut(BaseModel):

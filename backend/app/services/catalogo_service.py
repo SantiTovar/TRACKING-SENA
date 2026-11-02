@@ -11,8 +11,10 @@ from app.schemas.tracking import (
     ConfigTransitoUpdate,
     ProveedorCreate,
     ProveedorOut,
+    ProveedorUpdate,
     TiendaCreate,
     TiendaOut,
+    TiendaUpdate,
 )
 from app.services.transito_service import seed_config_transito
 
@@ -55,6 +57,40 @@ class CatalogoService:
         self.db.refresh(tienda)
         return TiendaOut.model_validate(tienda)
 
+    def _obtener_tienda_activa(self, tienda_id: int) -> Tienda:
+        """Busca una tienda activa por id o responde 404."""
+        tienda = self.db.query(Tienda).filter_by(id=tienda_id, activa=True).first()
+        if not tienda:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"No existe una tienda activa con id {tienda_id}",
+            )
+        return tienda
+
+    def obtener_tienda(self, tienda_id: int) -> TiendaOut:
+        """Consulta el detalle de una tienda por su id."""
+        return TiendaOut.model_validate(self._obtener_tienda_activa(tienda_id))
+
+    def actualizar_tienda(self, tienda_id: int, datos: TiendaUpdate) -> TiendaOut:
+        """Actualiza únicamente los campos enviados (el código no se modifica)."""
+        tienda = self._obtener_tienda_activa(tienda_id)
+        cambios = datos.model_dump(exclude_unset=True)
+        if cambios.get("nombre") is not None:
+            tienda.nombre = cambios["nombre"].strip()
+        if cambios.get("ciudad") is not None:
+            tienda.ciudad = cambios["ciudad"].strip()
+        if "direccion" in cambios:
+            tienda.direccion = cambios["direccion"]
+        self.db.commit()
+        self.db.refresh(tienda)
+        return TiendaOut.model_validate(tienda)
+
+    def eliminar_tienda(self, tienda_id: int) -> None:
+        """Eliminación lógica (activa = False) para conservar el historial de las OC."""
+        tienda = self._obtener_tienda_activa(tienda_id)
+        tienda.activa = False
+        self.db.commit()
+
     def listar_proveedores(self, q: str | None = None) -> list[ProveedorOut]:
         """Lista proveedores activos filtrando por nombre, código o país."""
         query = self.db.query(Proveedor).filter(Proveedor.activo.is_(True))
@@ -84,6 +120,38 @@ class CatalogoService:
         self.db.commit()
         self.db.refresh(proveedor)
         return ProveedorOut.model_validate(proveedor)
+
+    def _obtener_proveedor_activo(self, proveedor_id: int) -> Proveedor:
+        """Busca un proveedor activo por id o responde 404."""
+        proveedor = self.db.query(Proveedor).filter_by(id=proveedor_id, activo=True).first()
+        if not proveedor:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"No existe un proveedor activo con id {proveedor_id}",
+            )
+        return proveedor
+
+    def obtener_proveedor(self, proveedor_id: int) -> ProveedorOut:
+        """Consulta el detalle de un proveedor por su id."""
+        return ProveedorOut.model_validate(self._obtener_proveedor_activo(proveedor_id))
+
+    def actualizar_proveedor(self, proveedor_id: int, datos: ProveedorUpdate) -> ProveedorOut:
+        """Actualiza únicamente los campos enviados (el código no se modifica)."""
+        proveedor = self._obtener_proveedor_activo(proveedor_id)
+        cambios = datos.model_dump(exclude_unset=True)
+        if cambios.get("nombre") is not None:
+            proveedor.nombre = cambios["nombre"].strip()
+        if cambios.get("pais") is not None:
+            proveedor.pais = cambios["pais"].strip()
+        self.db.commit()
+        self.db.refresh(proveedor)
+        return ProveedorOut.model_validate(proveedor)
+
+    def eliminar_proveedor(self, proveedor_id: int) -> None:
+        """Eliminación lógica (activo = False) para conservar el historial de las OC."""
+        proveedor = self._obtener_proveedor_activo(proveedor_id)
+        proveedor.activo = False
+        self.db.commit()
 
     def listar_config_transito(self) -> list[ConfigTransitoOut]:
         """Devuelve la configuración de días por hito, sembrándola si falta."""

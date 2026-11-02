@@ -17,6 +17,7 @@ from app.migrate import run_migrations
 from app.models import (
     Agrupacion,
     ConfigTransito,
+    CuentaServicio,
     EstadoLogistico,
     HistorialTracking,
     OrdenCompra,
@@ -24,7 +25,14 @@ from app.models import (
     Tienda,
     Usuario,
 )
-from app.routes import auth_router, catalogo_router, dashboard_router, orden_router
+from app.routes import (
+    acceso_router,
+    auth_router,
+    catalogo_router,
+    dashboard_router,
+    escaneo_web_router,
+    orden_router,
+)
 from app.seed import seed_admin_user, seed_catalogos, seed_estados_logisticos
 from app.services.transito_service import seed_config_transito
 from app.validation_messages import traducir_errores
@@ -56,6 +64,8 @@ app.include_router(auth_router)
 app.include_router(orden_router)
 app.include_router(catalogo_router)
 app.include_router(dashboard_router)
+app.include_router(acceso_router)  # AA5-EV01: registro e inicio de sesión
+app.include_router(escaneo_web_router)  # formulario web /web/escaneo
 
 
 @app.exception_handler(RequestValidationError)

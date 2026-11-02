@@ -13,6 +13,8 @@ NOMBRES_CAMPO = {
     "observaciones": "Observaciones",
     "punto_escaneo": "Punto de escaneo",
     "usuario": "Usuario",
+    "username": "Usuario",
+    "password": "Contraseña",
 }
 
 

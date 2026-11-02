@@ -9,8 +9,10 @@ from app.schemas.tracking import (
     ConfigTransitoUpdate,
     ProveedorCreate,
     ProveedorOut,
+    ProveedorUpdate,
     TiendaCreate,
     TiendaOut,
+    TiendaUpdate,
 )
 from app.security import get_current_user
 from app.services.catalogo_service import CatalogoService
@@ -37,6 +39,24 @@ def crear_tienda(datos: TiendaCreate, db: Session = Depends(get_db)):
     return CatalogoService(db).crear_tienda(datos)
 
 
+@router.get("/tiendas/{tienda_id}", response_model=TiendaOut)
+def obtener_tienda(tienda_id: int, db: Session = Depends(get_db)):
+    """Consulta una tienda por su id (404 si no existe o está eliminada)."""
+    return CatalogoService(db).obtener_tienda(tienda_id)
+
+
+@router.put("/tiendas/{tienda_id}", response_model=TiendaOut)
+def actualizar_tienda(tienda_id: int, datos: TiendaUpdate, db: Session = Depends(get_db)):
+    """Actualiza nombre, ciudad o dirección de una tienda."""
+    return CatalogoService(db).actualizar_tienda(tienda_id, datos)
+
+
+@router.delete("/tiendas/{tienda_id}", status_code=204)
+def eliminar_tienda(tienda_id: int, db: Session = Depends(get_db)):
+    """Elimina lógicamente una tienda (deja de aparecer en el listado)."""
+    CatalogoService(db).eliminar_tienda(tienda_id)
+
+
 @router.get("/proveedores", response_model=list[ProveedorOut])
 def listar_proveedores(
     q: str | None = Query(None, description="Buscar por código, nombre o país"),
@@ -50,6 +70,24 @@ def listar_proveedores(
 def crear_proveedor(datos: ProveedorCreate, db: Session = Depends(get_db)):
     """Registra un nuevo proveedor."""
     return CatalogoService(db).crear_proveedor(datos)
+
+
+@router.get("/proveedores/{proveedor_id}", response_model=ProveedorOut)
+def obtener_proveedor(proveedor_id: int, db: Session = Depends(get_db)):
+    """Consulta un proveedor por su id (404 si no existe o está eliminado)."""
+    return CatalogoService(db).obtener_proveedor(proveedor_id)
+
+
+@router.put("/proveedores/{proveedor_id}", response_model=ProveedorOut)
+def actualizar_proveedor(proveedor_id: int, datos: ProveedorUpdate, db: Session = Depends(get_db)):
+    """Actualiza nombre o país de un proveedor."""
+    return CatalogoService(db).actualizar_proveedor(proveedor_id, datos)
+
+
+@router.delete("/proveedores/{proveedor_id}", status_code=204)
+def eliminar_proveedor(proveedor_id: int, db: Session = Depends(get_db)):
+    """Elimina lógicamente un proveedor (deja de aparecer en el listado)."""
+    CatalogoService(db).eliminar_proveedor(proveedor_id)
 
 
 @router.get("/config-transito", response_model=list[ConfigTransitoOut])
