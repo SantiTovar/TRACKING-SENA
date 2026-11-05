@@ -45,7 +45,12 @@ def cliente(monkeypatch):
 def _crear(cliente, codigo="TX01"):
     r = cliente.post(
         "/api/catalogos/tiendas",
-        json={"codigo": codigo, "nombre": "Tienda Andino", "ciudad": "Bogotá", "direccion": "Cra 11 # 82-71"},
+        json={
+            "codigo": codigo,
+            "nombre": "Tienda Andino",
+            "ciudad": "Bogotá",
+            "direccion": "Cra 11 # 82-71",
+        },
     )
     assert r.status_code == 201
     return r.json()
@@ -89,3 +94,36 @@ def test_rutas_de_tiendas_exigen_sesion(cliente):
 def test_formulario_web_de_escaneo_responde(cliente):
     r = cliente.get("/web/escaneo")
     assert r.status_code == 200 and "<form" in r.text.lower()
+
+
+def test_formulario_web_de_escaneo_sin_sesion_redirige_al_login(cliente):
+    cliente.post("/api/auth/logout")
+    cliente.cookies.clear()
+    r = cliente.get("/web/escaneo", follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/login.html?next=/web/escaneo"
+
+
+def test_escaneo_web_sin_sesion_no_avanza_la_oc(cliente):
+    oc = {"numero_oc": "OC-WEB-001", "tienda_id": 1, "proveedor_id": 1}
+    assert cliente.post("/api/ordenes", json=oc).status_code == 201
+    cliente.post("/api/auth/logout")
+    cliente.cookies.clear()
+    r = cliente.post("/web/escaneo", data={"numero_oc": "OC-WEB-001"}, follow_redirects=False)
+    assert r.status_code == 303
+    login = cliente.post(
+        "/api/auth/login",
+        json={"username": settings.admin_username, "password": settings.admin_password},
+    )
+    assert login.status_code == 200
+    assert cliente.get("/api/ordenes/numero/OC-WEB-001").json()["estado_actual"] == "CREACION"
+
+
+def test_escaneo_web_con_sesion_avanza_y_registra_el_usuario(cliente):
+    oc = {"numero_oc": "OC-WEB-002", "tienda_id": 1, "proveedor_id": 1}
+    assert cliente.post("/api/ordenes", json=oc).status_code == 201
+    r = cliente.post("/web/escaneo", data={"numero_oc": "OC-WEB-002", "punto_escaneo": "CEDI"})
+    assert r.status_code == 200 and "avanzó" in r.text
+    orden = cliente.get("/api/ordenes/numero/OC-WEB-002").json()
+    assert orden["estado_actual"] == "CEDI_ORIGEN"
+    assert orden["historial"][-1]["usuario"] == settings.admin_username

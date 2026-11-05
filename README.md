@@ -1,169 +1,186 @@
-# Sistema de Tracking Logístico de Órdenes de Compra
+# Tracking Logístico
 
-Proyecto de desarrollo para la gestión y trazabilidad de órdenes de compra (OC) empresariales, permitiendo realizar el seguimiento secuencial desde el despacho en el proveedor hasta la entrega en la tienda física de destino.
+Aplicación web para registrar órdenes de compra (OC) y hacerles seguimiento desde el proveedor hasta la tienda de destino. Es el proyecto formativo del programa Análisis y Desarrollo de Software (ADSO) del SENA.
 
----
+- Aplicación publicada: https://tracking-sena.onrender.com
+- Autores: Andrés Santiago Tovar Sanabria y Lizeth Cortes Barbosa
 
-## Tecnologías utilizadas
+## Funcionalidades
 
-- **Backend:** Python 3.11+ con FastAPI
-- **Base de datos:** PostgreSQL / SQLite (soporte dual con SQLAlchemy ORM)
-- **Frontend:** HTML5, CSS3, Bootstrap 5 y JavaScript (Vanilla)
-- **Autenticación:** Sesiones basadas en JWT y cookies seguras HttpOnly
-- **Pruebas:** pytest y HTTPX
+- Registro de OC desde el panel o por carga masiva con un archivo Excel.
+- Seguimiento por seis hitos: creación, CEDI de origen, transporte internacional, transporte a CEDI nacional, procesamiento en CEDI y transporte final. Cada avance queda en el historial con fecha, observación y usuario.
+- Cálculo de días de tránsito y fecha estimada de entrega según el hito y el país del proveedor.
+- Consulta pública de una OC por su número, sin iniciar sesión.
+- Cuadro general con OC vencidas y por vencer, y totales por estado, proveedor, ciudad y agrupación.
+- Administración de tiendas, proveedores y días de tránsito por hito.
+- Formulario web de escaneo para avanzar una OC (exige sesión).
+- Servicio web de registro e inicio de sesión en `/api/acceso`.
 
----
+## Tecnologías
 
-## Estructura del proyecto
+| Parte | Tecnología |
+| --- | --- |
+| Backend | Python 3.11+, FastAPI, SQLAlchemy, Pydantic |
+| Base de datos | PostgreSQL (SQLite para desarrollo y pruebas) |
+| Frontend | HTML, CSS, JavaScript, Bootstrap 5, Chart.js |
+| Plantillas del servidor | Jinja2 (formulario de escaneo) |
+| Seguridad | bcrypt para contraseñas, JWT en cookie HttpOnly |
+| Pruebas | pytest y HTTPX |
+| Despliegue | Render |
+
+## Estructura
 
 ```text
-TRACKING_SENA
+TRACKING-SENA/
 ├── backend/
 │   ├── app/
-│   │   ├── models/         # Modelos de base de datos (SQLAlchemy)
-│   │   ├── routes/         # Controladores de la API REST
-│   │   ├── schemas/        # Validaciones de entrada/salida (Pydantic)
-│   │   ├── services/       # Lógica de negocio del flujo logístico
-│   │   ├── config.py       # Configuración y variables de entorno
-│   │   ├── database.py     # Conexión y sesión de base de datos
-│   │   ├── main.py         # Punto de inicio de la aplicación FastAPI
-│   │   ├── migrate.py      # Ajustes de esquema para desarrollo
-│   │   ├── rate_limit.py   # Control de intentos de inicio de sesión
-│   │   ├── security.py     # Funciones de hash de claves y tokens JWT
-│   │   └── seed.py         # Carga de datos iniciales (catálogos y admin)
-│   ├── templates/          # Vistas renderizadas del servidor (Jinja2)
-│   ├── tests/              # Pruebas unitarias
-│   └── pytest.ini          # Configuración de pytest
+│   │   ├── models/      Entidades de la base de datos (SQLAlchemy)
+│   │   ├── routes/      Endpoints de la API y del formulario web
+│   │   ├── schemas/     Validación de entrada y salida (Pydantic)
+│   │   ├── services/    Lógica de negocio
+│   │   ├── config.py    Configuración y variables de entorno
+│   │   ├── database.py  Conexión y sesión de base de datos
+│   │   ├── main.py      Arranque de la aplicación
+│   │   ├── migrate.py   Ajustes de esquema al iniciar
+│   │   ├── rate_limit.py
+│   │   ├── security.py  Contraseñas, tokens JWT y control de sesión
+│   │   └── seed.py      Datos iniciales (estados, catálogos y administrador)
+│   ├── templates/       escaneo_web.html
+│   ├── tests/           Pruebas automatizadas
+│   └── pytest.ini
 ├── database/
-│   └── init.sql            # Script SQL de creación de tablas
+│   └── init.sql         Creación de tablas y datos iniciales en PostgreSQL
 ├── frontend/
-│   ├── css/                # Hojas de estilo personalizadas
-│   ├── js/                 # Lógica del cliente y consumo de API
-│   ├── admin.html          # Panel administrativo de catálogos y órdenes
-│   ├── dashboard.html      # Cuadro general de control y reportes
-│   ├── index.html          # Página principal
-│   ├── login.html          # Inicio de sesión
-│   └── tracking.html       # Consulta pública de línea de tiempo
-├── .env.example            # Plantilla de variables de entorno
-├── ESTANDAR_CODIFICACION.md # Estándar de codificación del proyecto
-├── pyproject.toml          # Configuración de Ruff (estándar verificable)
-├── requirements.txt        # Dependencias de Python
-└── README.md
+│   ├── css/
+│   ├── js/
+│   ├── index.html       Inicio
+│   ├── tracking.html    Consulta pública de una OC
+│   ├── login.html       Inicio de sesión
+│   ├── dashboard.html   Cuadro general
+│   └── admin.html       Administración
+├── .env.example
+├── pyproject.toml       Reglas de estilo (Ruff)
+├── requirements.txt
+├── TrackingLogistico_AA5_EV02.postman_collection.json   Servicio de acceso
+└── TrackingLogistico_AA5_EV04.postman_collection.json   API completa
 ```
 
----
+## Instalación local
 
-## Requisitos previos
+Requisitos: Python 3.11 o superior y, si se va a usar, PostgreSQL 14 o superior.
 
-- Python 3.11 o superior instalado.
-- PostgreSQL 14+ (opcional; por defecto puede funcionar con SQLite en desarrollo).
+1. Clonar el repositorio y entrar a la carpeta:
 
----
+   ```bash
+   git clone https://github.com/SantiTovar/TRACKING-SENA.git
+   cd TRACKING-SENA
+   ```
 
-## Instalación y puesta en marcha
+2. Crear y activar el entorno virtual.
 
-### 1. Clonar o descargar el proyecto y entrar a la carpeta
+   Windows (PowerShell):
 
-```bash
-cd TRACKING_SENA
-```
+   ```powershell
+   python -m venv venv
+   .\venv\Scripts\Activate.ps1
+   ```
 
-### 2. Crear y activar el entorno virtual
+   Linux o macOS:
 
-En Windows:
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
 
-En Linux / macOS:
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
+3. Instalar las dependencias:
 
-### 3. Instalar librerías requeridas
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-```bash
-pip install -r requirements.txt
-```
+4. Crear el archivo `.env` a partir de la plantilla y ajustar `DATABASE_URL` y `SECRET_KEY`:
 
-### 4. Configurar variables de entorno
+   ```bash
+   copy .env.example .env
+   ```
 
-Copia la plantilla `.env.example` a un nuevo archivo `.env`:
-```bash
-copy .env.example .env
-```
+   La plantilla apunta a PostgreSQL. Para probar sin instalar PostgreSQL se puede usar SQLite:
 
-Por defecto, la aplicación utiliza SQLite (`sqlite:///./tracking_sena.db`) para facilitar pruebas locales. Si deseas utilizar PostgreSQL, edita la variable `DATABASE_URL` en `.env`:
-```env
-DATABASE_URL=postgresql://postgres:tu_password@localhost:5432/tracking_sena
-```
+   ```env
+   DATABASE_URL=sqlite:///./tracking_sena.db
+   ```
 
-Si usas PostgreSQL, ejecuta primero el script SQL para inicializar la base de datos:
-```bash
-psql -U postgres -c "CREATE DATABASE tracking_sena;"
-psql -U postgres -d tracking_sena -f database/init.sql
-```
+5. Si se usa PostgreSQL, crear la base de datos y sus tablas:
 
-### 5. Iniciar el servidor
+   ```bash
+   psql -U postgres -c "CREATE DATABASE tracking_sena;"
+   psql -U postgres -d tracking_sena -f database/init.sql
+   ```
 
-```bash
-cd backend
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
+   Al iniciar, la aplicación también crea las tablas que falten y carga los datos iniciales.
 
-La aplicación estará accesible en: **http://localhost:8000**
+6. Iniciar el servidor:
 
----
+   ```bash
+   cd backend
+   uvicorn app.main:app --reload --port 8000
+   ```
 
-## Vistas del aplicativo
+   La aplicación queda en http://localhost:8000 y la documentación de la API en http://localhost:8000/docs.
 
-- **Inicio (`/` o `/index.html`):** Acceso rápido a las opciones de consulta y administración.
-- **Tracking (`/tracking.html`):** Módulo público donde clientes o tiendas consultan el avance de su OC con el número de pedido.
-- **Login (`/login.html`):** Formulario de acceso protegido contra intentos reiterados.
-- **Cuadro General (`/dashboard.html`):** Panel operativo con métricas de órdenes, gráficos de distribución y carga masiva por archivo Excel.
-- **Administración (`/admin.html`):** Gestión de catálogos (tiendas y proveedores), registro manual de órdenes y configuración de días estimados de tránsito.
-- **Documentación interactiva API (`/docs`):** Swagger UI generado automáticamente por FastAPI.
+En el primer arranque se crea el usuario administrador definido en `ADMIN_USERNAME` y `ADMIN_PASSWORD` (por defecto `admin` / `cambiar123`). Cambia esa contraseña desde el panel antes de publicar la aplicación.
 
-> **Usuario inicial por defecto:**  
-> Al iniciar por primera vez, el sistema crea un usuario administrador inicial:
-> - **Usuario:** `admin`
-> - **Contraseña:** `cambiar123` (se recomienda actualizarla desde el panel de administración).
+## Páginas y rutas
 
----
+| Ruta | Descripción | Acceso |
+| --- | --- | --- |
+| `/` | Inicio | Público |
+| `/tracking.html` | Consulta de una OC por número | Público |
+| `/login.html` | Inicio de sesión | Público |
+| `/dashboard.html` | Cuadro general | Con sesión |
+| `/admin.html` | Órdenes, tiendas, proveedores, tiempos, escaneo y cuenta | Con sesión |
+| `/web/escaneo` | Formulario web de escaneo | Con sesión |
+| `/docs` | Documentación interactiva de la API (Swagger) | Público |
+| `/api/health` | Estado del servicio | Público |
 
-## Flujo de estados logísticos
+## API
 
-Cada orden de compra recorre secuencialmente 6 hitos:
+| Grupo | Prefijo | Uso |
+| --- | --- | --- |
+| Autenticación | `/api/auth` | Inicio y cierre de sesión, usuario actual y cambio de contraseña |
+| Servicio de acceso | `/api/acceso` | Registro e inicio de sesión de cuentas externas |
+| Órdenes de compra | `/api/ordenes` | Registro, consulta, escaneo, avance de hito y línea de tiempo |
+| Catálogos | `/api/catalogos` | Tiendas, proveedores y días de tránsito |
+| Cuadro general | `/api/dashboard` | Indicadores, agrupaciones y carga desde Excel |
 
-1. **CREACION:** Registro de la orden en el sistema.
-2. **CEDI_ORIGEN:** Preparación y despacho desde el centro de distribución del proveedor.
-3. **TRANSPORTE_INTERNACIONAL:** Tránsito entre países (aplica para proveedores internacionales).
-4. **TRANSPORTE_CEDI_NACIONAL:** Llegada a aduana/puerto y traslado al centro nacional.
-5. **PROCESAMIENTO_CEDI:** Recepción, clasificación y preparación para última milla.
-6. **TRANSPORTE_FINAL:** Despacho y entrega efectiva en la tienda física de destino.
+El detalle de cada endpoint, con sus datos de entrada y salida, está en `/docs`.
 
----
-
-## Pruebas automatizadas
-
-El proyecto incluye pruebas unitarias para validar las reglas de negocio, transiciones de estado y cálculo de fechas:
+## Pruebas
 
 ```bash
 cd backend
-pytest tests/test_tracking.py -v
+python -m pytest -v
 ```
 
-Las pruebas se ejecutan de manera aislada utilizando una base de datos SQLite en memoria.
+Las 87 pruebas usan una base SQLite en memoria, así que no modifican la base de datos real. En Windows, si el Control de aplicaciones bloquea `pytest.exe`, se ejecutan igual con `python -m pytest`.
 
----
+Las colecciones de Postman de la raíz sirven para probar la API a mano: `TrackingLogistico_AA5_EV02` cubre el servicio de acceso y `TrackingLogistico_AA5_EV04` el resto de la API. Para usarlas contra la versión publicada, cambia la variable `baseUrl` por `https://tracking-sena.onrender.com`.
 
-## Estándar de codificación
+## Estilo de código
 
-El código sigue PEP 8 y PEP 257 (docstrings), verificado con [Ruff](https://docs.astral.sh/ruff/) según la configuración de `pyproject.toml`. El detalle de las reglas está en [`ESTANDAR_CODIFICACION.md`](ESTANDAR_CODIFICACION.md).
+El código sigue PEP 8 y PEP 257, con las reglas de `pyproject.toml`. Para revisarlo:
 
 ```bash
 pip install ruff
 ruff check .
 ```
+
+## Despliegue en Render
+
+La aplicación corre en un Web Service de Render conectado a este repositorio y a una base PostgreSQL de Render.
+
+- Comando de construcción: `pip install -r requirements.txt`
+- Comando de inicio: `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Variables de entorno: las mismas de `.env.example`. `DATABASE_URL` es la URL interna de la base de Render; en producción conviene `COOKIE_SECURE=true` y una `SECRET_KEY` propia.
+
+En el plan gratuito el servicio se suspende cuando no recibe visitas, y la primera carga después de un rato puede tardar alrededor de un minuto.

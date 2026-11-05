@@ -126,3 +126,13 @@ CREATE TABLE IF NOT EXISTS usuario (
     activo          BOOLEAN      NOT NULL DEFAULT TRUE,
     created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+-- Cuentas del servicio web de registro e inicio de sesión (/api/acceso).
+-- Están separadas de "usuario" a propósito: quien se registra por la API
+-- pública no obtiene acceso al panel administrador.
+CREATE TABLE IF NOT EXISTS cuenta_servicio (
+    id              SERIAL PRIMARY KEY,
+    username        VARCHAR(50)  NOT NULL UNIQUE,
+    password_hash   VARCHAR(100) NOT NULL,
+    created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
