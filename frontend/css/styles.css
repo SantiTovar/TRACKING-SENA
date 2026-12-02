@@ -346,3 +346,31 @@ code { color: var(--navy); }
 .layout-asymmetric { grid-template-columns: minmax(0, 1fr) 300px; }
 #tab-ordenes .table-ordenes td, #tab-ordenes .table-ordenes th { padding-left: 6px; padding-right: 6px; }
 .form-control:focus, .form-select:focus { background-color: #fff; }
+
+/* ---------- Roles ----------
+   auth-guard.js pone data-rol en <body>. Con el rol "usuario" (solo consulta)
+   se ocultan las acciones que modifican datos; la API igual las rechaza con 403. */
+.solo-consulta { display: none; }
+body[data-rol="usuario"] .solo-consulta { display: block; }
+body[data-rol="usuario"] .solo-admin { display: none !important; }
+body[data-rol="usuario"] .layout-asymmetric { grid-template-columns: minmax(0, 1fr); }
+.aviso-consulta {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--navy);
+    background: var(--navy-tint);
+    color: var(--navy-dk);
+    font-size: 13px;
+}
+.rol-chip {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    opacity: .85;
+}
+

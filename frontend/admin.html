@@ -50,6 +50,9 @@
 <!-- CABECERA — Panel de Control -->
     <header class="page-header container mt-4">
         <h1 class="page-title">Panel de control</h1>
+        <p class="aviso-consulta solo-consulta" role="note">
+            <i class="bi bi-eye me-1"></i> Modo consulta: tu rol permite ver la información, pero no crear ni modificar datos.
+        </p>
     </header>
 
     <main class="container py-2">
@@ -78,7 +81,7 @@
                     <i class="bi bi-clock-history me-1"></i> Tiempos
                 </button>
             </li>
-            <li class="nav-item" role="presentation">
+            <li class="nav-item solo-admin" role="presentation">
                 <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-escaneo">
                     <i class="bi bi-upc-scan me-1"></i> Escaneo
                 </button>
@@ -119,7 +122,7 @@
                     </div>
 
                     <!-- Columna Derecha: Formulario (Estrecho) -->
-                    <div class="layout-sidebar">
+                    <div class="layout-sidebar solo-admin">
                         <div class="card-panel">
                             <div class="panel-title"><i class="bi bi-plus-circle"></i> Nueva Orden de Compra</div>
                             <form id="form-crear-oc" class="row g-3" novalidate>
@@ -199,7 +202,7 @@
                     </div>
 
                     <!-- Columna Derecha: Formulario (Estrecho) -->
-                    <div class="layout-sidebar">
+                    <div class="layout-sidebar solo-admin">
                         <div class="card-panel">
                             <div class="panel-title"><i class="bi bi-shop"></i> Agregar Tienda</div>
                             <form id="form-tienda" class="row g-3">
@@ -246,7 +249,7 @@
                     </div>
 
                     <!-- Columna Derecha: Formulario (Estrecho) -->
-                    <div class="layout-sidebar">
+                    <div class="layout-sidebar solo-admin">
                         <div class="card-panel">
                             <div class="panel-title"><i class="bi bi-building"></i> Agregar Proveedor</div>
                             <form id="form-proveedor" class="row g-3">
@@ -285,7 +288,7 @@
                                     <tbody id="tabla-transito-body"></tbody>
                                 </table>
                             </div>
-                            <button type="submit" class="btn btn-brand mt-2">
+                            <button type="submit" class="btn btn-brand mt-2 solo-admin">
                                 <i class="bi bi-save me-1"></i> Guardar Configuración
                             </button>
                         </form>

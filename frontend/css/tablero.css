@@ -268,3 +268,9 @@ dl.kv dd { margin: 0; }
     .stage { min-width: 130px; }
 }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Barra superior: los enlaces y el usuario no se parten en dos líneas;
+   la etiqueta de rol (Consulta) va antes del botón de cerrar sesión. */
+.dash-nav-links a, .user a { white-space: nowrap; }
+.user { gap: 8px; white-space: nowrap; }
+.user .rol-chip { order: -1; margin-left: 0; color: var(--on-navy-2); }

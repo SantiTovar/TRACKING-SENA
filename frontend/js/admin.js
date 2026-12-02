@@ -217,7 +217,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <td><span class="urg ${u.nivel}" title="${u.largo}">${u.texto}</span></td>
                     <td><div class="hl-wrap">${lineaHitosHTML(o.estado_actual, u.nivel)}<span class="hl-lbl">${nombreCortoHito(o.estado_actual)}</span></div></td>
                     <td class="text-end">
-                        <button type="button" class="btn btn-sm btn-outline-primary btn-avanzar"
+                        <button type="button" class="btn btn-sm btn-outline-primary btn-avanzar solo-admin"
                             data-id="${o.id}" data-oc="${escapeHtml(o.numero_oc)}" data-estado="${o.estado_actual}"
                             ${final ? "disabled" : ""}>${final ? "Entregada" : "Avanzar"}</button>
                     </td>
@@ -253,10 +253,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         const configs = await API.getConfigTransito();
         tbody.innerHTML = configs.map((c) => `
             <tr>
-                <td>${c.nombre_estado}</td>
+                <td>${escapeHtml(c.nombre_estado)}</td>
                 <td style="max-width:120px">
                     <input type="number" min="0" max="365" class="form-control input-dias-transito"
-                           data-estado="${c.estado_codigo}" value="${c.dias_estimados}">
+                           data-estado="${c.estado_codigo}" value="${c.dias_estimados}" ${esAdmin() ? "" : "disabled"}>
                 </td>
             </tr>`).join("");
     }
@@ -282,7 +282,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         const { id, oc } = ordenPorAvanzar;
         modalAvanzar.hide();
         try {
-            await API.avanzarEstado(id, { observaciones: obs || null, usuario: "admin" });
+            // El autor del avance lo pone el servidor a partir de la sesión.
+            await API.avanzarEstado(id, { observaciones: obs || null });
             mostrarAlerta(`${oc} avanzó al siguiente hito.`, "success");
             await cargarOrdenes();
         } catch (error) {

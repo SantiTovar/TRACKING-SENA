@@ -209,7 +209,7 @@ function celdaSituacion(o) {
 function accionesFila(o) {
     const sig = siguienteHito(o);
     return `<div class="acts-row">
-        ${sig ? `<button type="button" class="go" data-accion="avanzar" data-id="${o.id}" title="Pasar a ${minus(sig.corto)}">Avanzar</button>`
+        ${sig && esAdmin() ? `<button type="button" class="go" data-accion="avanzar" data-id="${o.id}" title="Pasar a ${minus(sig.corto)}">Avanzar</button>`
               : `<button type="button" class="go quiet" data-accion="ver" data-id="${o.id}">Ver</button>`}
         <button type="button" class="more" data-accion="menu" data-id="${o.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Más acciones para ${escapeHtml(o.numero_oc)}">···</button>
     </div>`;
@@ -463,8 +463,8 @@ function abrirMenu(boton, o) {
         <button type="button" role="menuitem" data-m="ver">Ver detalle e historial</button>
         <button type="button" role="menuitem" data-m="guia">Descargar guía PDF</button>
         <a role="menuitem" href="tracking.html?oc=${encodeURIComponent(o.numero_oc)}" target="_blank" rel="noopener">Abrir consulta pública</a>
-        <hr>
-        <button type="button" role="menuitem" data-m="avanzar" ${sig ? "" : "disabled"}>${sig ? `Pasar a ${minus(sig.corto)}` : "Ya llegó al último hito"}</button>`;
+        <hr class="solo-admin">
+        <button type="button" role="menuitem" class="solo-admin" data-m="avanzar" ${sig ? "" : "disabled"}>${sig ? `Pasar a ${minus(sig.corto)}` : "Ya llegó al último hito"}</button>`;
     document.body.appendChild(m);
     const r = boton.getBoundingClientRect(), alto = m.offsetHeight;
     m.style.right = `${window.innerWidth - r.right}px`;
@@ -537,7 +537,7 @@ async function abrirDetalle(o) {
             </div>
             <footer>
                 <button type="button" class="btn-t" data-d="guia">Descargar guía</button>
-                ${sig ? `<button type="button" class="btn-t solid" data-d="avanzar">Pasar a ${minus(sig.corto)}</button>` : ""}
+                ${sig ? `<button type="button" class="btn-t solid solo-admin" data-d="avanzar">Pasar a ${minus(sig.corto)}</button>` : ""}
             </footer>`;
         d.querySelector("[data-cerrar-detalle]").addEventListener("click", () => cerrar("detalle"));
         d.querySelector("[data-d=guia]").addEventListener("click", () => descargarGuias([o]));
@@ -573,7 +573,7 @@ async function confirmarAvanzar() {
     let ok = 0; const errores = [];
     for (const id of estado.avanzarIds) {
         const o = estado.ordenes.find((x) => x.id === id);
-        try { await API.avanzarEstado(id, { observaciones: obs, usuario: "admin" }); ok++; }
+        try { await API.avanzarEstado(id, { observaciones: obs }); ok++; }
         catch (error) { errores.push(`${o?.numero_oc}: ${error.message}`); }
     }
     cerrar("avanzar");

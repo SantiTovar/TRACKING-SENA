@@ -8,6 +8,10 @@
  *   proxima  → amarillo (vence en 3 a 5 días)
  *   calma    → sin color (faltan más de 5 días)
  *   entregada→ verde    (llegó al último hito)
+ *
+ * La regla la calcula el backend (app/services/semaforo.py), con la fecha de
+ * hoy en la zona horaria del negocio, y llega en los campos `urgencia` y
+ * `dias_restantes` de cada OC. Aquí solo se traduce a texto.
  */
 
 const HITOS_OC = [
@@ -25,30 +29,23 @@ function nombreCortoHito(codigo) {
     return h ? h.corto : codigo;
 }
 
-/** Días entre hoy (sin hora) y una fecha ISO "AAAA-MM-DD". Negativo = ya pasó. */
-function diasHasta(fechaIso) {
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
-    const f = new Date(fechaIso + "T00:00:00");
-    return Math.round((f - hoy) / 86400000);
-}
-
 /**
- * Clasifica una OC según su fecha estimada de entrega.
- * Recibe cualquier objeto con estado_actual y fecha_entrega_estimada.
+ * Texto de urgencia de una OC a partir del nivel que calcula el backend.
+ * Recibe cualquier OC devuelta por la API (listado, detalle o línea de tiempo).
  */
 function urgenciaOC(o) {
-    if (o.estado_actual === "CANCELADO") return { nivel: "cancelada", texto: "cancelada", largo: "Cancelada", orden: 9999 };
-    if (o.estado_actual === ESTADO_FINAL) return { nivel: "entregada", texto: "entregada", largo: "Entregada", orden: 9000 };
-    if (!o.fecha_entrega_estimada) return { nivel: "calma", texto: "sin fecha", largo: "Sin fecha estimada", orden: 8000 };
-    const d = diasHasta(o.fecha_entrega_estimada);
-    if (d < 0) return { nivel: "vencida", texto: `+${-d} d`, largo: `Vencida hace ${-d} día${d === -1 ? "" : "s"}`, orden: d, dias: d };
-    if (d <= 2) {
-        const t = d === 0 ? "vence hoy" : d === 1 ? "vence mañana" : "vence en 2 d";
-        return { nivel: "urgente", texto: t, largo: t.charAt(0).toUpperCase() + t.slice(1).replace(" d", " días"), orden: d, dias: d };
+    const nivel = o.urgencia || "calma";
+    const d = o.dias_restantes;
+    const orden = d ?? 8000;
+    if (nivel === "entregada") return { nivel, texto: "entregada", largo: "Entregada", orden: 9000 };
+    if (d === null || d === undefined) return { nivel, texto: "sin fecha", largo: "Sin fecha estimada", orden };
+    if (nivel === "vencida") return { nivel, texto: `+${-d} d`, largo: `Vencida hace ${-d} día${d === -1 ? "" : "s"}`, orden, dias: d };
+    if (nivel === "urgente") {
+        const t = d === 0 ? "vence hoy" : d === 1 ? "vence mañana" : `vence en ${d} d`;
+        return { nivel, texto: t, largo: t.charAt(0).toUpperCase() + t.slice(1).replace(" d", " días"), orden, dias: d };
     }
-    if (d <= 5) return { nivel: "proxima", texto: `vence en ${d} d`, largo: `Vence en ${d} días`, orden: d, dias: d };
-    return { nivel: "calma", texto: `faltan ${d} d`, largo: "En fecha", orden: d, dias: d };
+    if (nivel === "proxima") return { nivel, texto: `vence en ${d} d`, largo: `Vence en ${d} días`, orden, dias: d };
+    return { nivel, texto: `faltan ${d} d`, largo: "En fecha", orden, dias: d };
 }
 
 /** HTML de la mini línea de hitos (en qué paso va la OC). */

@@ -98,7 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     ${connector}
                 </div>
                 <div class="timeline-content">
-                    <h4 class="timeline-title">${hito.nombre}</h4>
+                    <h4 class="timeline-title">${escapeHtml(hito.nombre)}</h4>
                     <p class="timeline-meta">
                         ${
                             hito.fecha
