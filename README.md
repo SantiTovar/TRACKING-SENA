@@ -13,7 +13,8 @@ Aplicación web para registrar órdenes de compra (OC) y hacerles seguimiento de
 - Consulta pública de una OC por su número, sin iniciar sesión.
 - Cuadro general con OC vencidas y por vencer, y totales por estado, proveedor, ciudad y agrupación.
 - Administración de tiendas, proveedores y días de tránsito por hito.
-- Formulario web de escaneo para avanzar una OC (exige sesión).
+- Formulario web de escaneo para avanzar una OC (exige sesión de administrador).
+- Dos roles: **administrador** (opera todo) y **usuario** (solo consulta).
 - Servicio web de registro e inicio de sesión en `/api/acceso`.
 
 ## Tecnologías
@@ -21,7 +22,7 @@ Aplicación web para registrar órdenes de compra (OC) y hacerles seguimiento de
 | Parte | Tecnología |
 | --- | --- |
 | Backend | Python 3.11+, FastAPI, SQLAlchemy, Pydantic |
-| Base de datos | PostgreSQL (SQLite para desarrollo y pruebas) |
+| Base de datos | PostgreSQL (también en las pruebas automatizadas) |
 | Frontend | HTML, CSS, JavaScript, Bootstrap 5, Chart.js |
 | Plantillas del servidor | Jinja2 (formulario de escaneo) |
 | Seguridad | bcrypt para contraseñas, JWT en cookie HttpOnly |
@@ -104,11 +105,7 @@ Requisitos: Python 3.11 o superior y, si se va a usar, PostgreSQL 14 o superior.
    copy .env.example .env
    ```
 
-   La plantilla apunta a PostgreSQL. Para probar sin instalar PostgreSQL se puede usar SQLite:
-
-   ```env
-   DATABASE_URL=sqlite:///./tracking_sena.db
-   ```
+   La plantilla apunta a PostgreSQL, que es el motor en todos los ambientes.
 
 5. Si se usa PostgreSQL, crear la base de datos y sus tablas:
 
@@ -129,6 +126,26 @@ Requisitos: Python 3.11 o superior y, si se va a usar, PostgreSQL 14 o superior.
    La aplicación queda en http://localhost:8000 y la documentación de la API en http://localhost:8000/docs.
 
 En el primer arranque se crea el usuario administrador definido en `ADMIN_USERNAME` y `ADMIN_PASSWORD` (por defecto `admin` / `cambiar123`). Cambia esa contraseña desde el panel antes de publicar la aplicación.
+
+## Roles y cuentas
+
+| Rol | Puede |
+| --- | --- |
+| `administrador` | Todo: crear y avanzar OC, escanear, cargar Excel, administrar tiendas, proveedores y tiempos |
+| `usuario` | Solo consultar: cuadro general, listados, detalle e historial. Las acciones que modifican datos no aparecen en pantalla y la API las rechaza con 403 |
+
+Al arrancar se crean estas cuentas si no existen. La contraseña de cada una se define como variable de entorno; si falta, esa cuenta no se crea. Una cuenta que ya existe no se modifica.
+
+| Usuario | Rol | Variable con la contraseña |
+| --- | --- | --- |
+| `admin` (o el de `ADMIN_USERNAME`) | administrador | `ADMIN_PASSWORD` |
+| `coordinador` | administrador | `COORDINADOR_PASSWORD` |
+| `consulta` | usuario | `CONSULTA_PASSWORD` |
+| `gerencia` | usuario | `GERENCIA_PASSWORD` |
+
+## Datos de demostración
+
+Con `CARGAR_DATOS_DEMO=true` (valor por defecto), al arrancar se cargan 20 OC de ejemplo (números `4500091001` a `4500091020`) repartidas en los seis hitos y en todos los niveles de urgencia: vencidas, urgentes, próximas, en fecha y entregadas. Las fechas se calculan a partir del día actual, así que la demo siempre se ve completa. La carga es idempotente: si una OC ya existe, no se toca. Para no cargarlas, `CARGAR_DATOS_DEMO=false`.
 
 ## Páginas y rutas
 
@@ -162,7 +179,7 @@ cd backend
 python -m pytest -v
 ```
 
-Las 87 pruebas usan una base SQLite en memoria, así que no modifican la base de datos real. En Windows, si el Control de aplicaciones bloquea `pytest.exe`, se ejecutan igual con `python -m pytest`.
+Las 137 pruebas corren contra PostgreSQL, en una base exclusiva definida en `TEST_DATABASE_URL` (por ejemplo `tracking_sena_test`). Antes de cada prueba se vacían las tablas, por eso pytest se niega a ejecutarse si esa base no termina en `_test` o es la misma de la aplicación. En Windows, si el Control de aplicaciones bloquea `pytest.exe`, se ejecutan igual con `python -m pytest`.
 
 Las colecciones de Postman de la raíz sirven para probar la API a mano: `TrackingLogistico_AA5_EV02` cubre el servicio de acceso y `TrackingLogistico_AA5_EV04` el resto de la API. Para usarlas contra la versión publicada, cambia la variable `baseUrl` por `https://tracking-sena.onrender.com`.
 
@@ -181,6 +198,6 @@ La aplicación corre en un Web Service de Render conectado a este repositorio y 
 
 - Comando de construcción: `pip install -r requirements.txt`
 - Comando de inicio: `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- Variables de entorno: las mismas de `.env.example`. `DATABASE_URL` es la URL interna de la base de Render; en producción conviene `COOKIE_SECURE=true` y una `SECRET_KEY` propia.
+- Variables de entorno: las mismas de `.env.example`. `DATABASE_URL` es la URL interna de la base de Render; en producción conviene `COOKIE_SECURE=true` y una `SECRET_KEY` propia. Para las cuentas de demostración, `COORDINADOR_PASSWORD`, `CONSULTA_PASSWORD` y `GERENCIA_PASSWORD`. `TEST_DATABASE_URL` no hace falta en Render.
 
 En el plan gratuito el servicio se suspende cuando no recibe visitas, y la primera carga después de un rato puede tardar alrededor de un minuto.
