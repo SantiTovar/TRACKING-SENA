@@ -1,45 +1,15 @@
 """Pruebas de la API de tiendas y del formulario web de escaneo (AA5-EV03)."""
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
-from app import database, rate_limit
 from app.config import settings
-from app.database import Base, get_db
-from app.main import app
 
 
 @pytest.fixture()
-def cliente(monkeypatch):
-    engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
-    sesion = sessionmaker(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    monkeypatch.setattr(database, "engine", engine)
-    monkeypatch.setattr(database, "SessionLocal", sesion)
-    rate_limit.resetear_todo()
-
-    def override_get_db():
-        db = sesion()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as c:
-        r = c.post(
-            "/api/auth/login",
-            json={"username": settings.admin_username, "password": settings.admin_password},
-        )
-        assert r.status_code == 200
+def cliente(cliente_app):
+    """Cliente con sesión de administrador sobre la base de pruebas."""
+    with cliente_app(iniciar_sesion=True, catalogo_de_prueba=False) as c:
         yield c
-    app.dependency_overrides.clear()
-    Base.metadata.drop_all(bind=engine)
 
 
 def _crear(cliente, codigo="TX01"):

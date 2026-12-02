@@ -2,7 +2,9 @@
 
 El formulario exige sesión iniciada en el panel: sin cookie válida, el
 navegador se redirige a ``login.html`` y, al entrar, vuelve a esta página.
-Así nadie puede avanzar una OC desde internet sin estar autenticado.
+Así nadie puede avanzar una OC desde internet sin estar autenticado. Además,
+como escanear modifica la OC, solo un administrador puede usarlo: con rol
+"usuario" se muestra el aviso y la OC no se toca.
 """
 
 from pathlib import Path
@@ -13,7 +15,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.usuario import Usuario
+from app.models.usuario import ROL_ADMINISTRADOR, Usuario
 from app.security import get_current_user
 from app.services.tracking_service import TrackingService
 
@@ -24,6 +26,10 @@ templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 # A dónde se envía al usuario sin sesión (vuelve aquí después del login).
 URL_LOGIN = "/login.html?next=/web/escaneo"
+
+MENSAJE_SOLO_CONSULTA = (
+    "Tu rol solo permite consultar. Pide a un administrador que registre el escaneo."
+)
 
 
 def _usuario_en_sesion(request: Request, db: Session) -> Usuario | None:
@@ -41,12 +47,16 @@ def _usuario_en_sesion(request: Request, db: Session) -> Usuario | None:
 @router.get("/web/escaneo", response_class=HTMLResponse)
 def mostrar_formulario_escaneo(request: Request, db: Session = Depends(get_db)):
     """Muestra el formulario web de escaneo (GET); sin sesión redirige al login."""
-    if _usuario_en_sesion(request, db) is None:
+    usuario = _usuario_en_sesion(request, db)
+    if usuario is None:
         return RedirectResponse(url=URL_LOGIN, status_code=303)
+    contexto = {}
+    if usuario.rol != ROL_ADMINISTRADOR:
+        contexto = {"error": MENSAJE_SOLO_CONSULTA, "solo_consulta": True}
     return templates.TemplateResponse(
         request=request,
         name="escaneo_web.html",
-        context={},
+        context=contexto,
     )
 
 
@@ -68,6 +78,14 @@ def procesar_escaneo(
         "punto_escaneo": punto_escaneo,
         "observaciones": observaciones,
     }
+    if usuario.rol != ROL_ADMINISTRADOR:
+        contexto.update(error=MENSAJE_SOLO_CONSULTA, solo_consulta=True)
+        return templates.TemplateResponse(
+            request=request,
+            name="escaneo_web.html",
+            context=contexto,
+            status_code=403,
+        )
     try:
         resultado = TrackingService(db).registrar_escaneo(
             numero_oc=numero_oc,

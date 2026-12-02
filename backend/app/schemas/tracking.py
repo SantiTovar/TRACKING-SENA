@@ -5,6 +5,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.config import hoy
+
 # Formato permitido para número de OC (letras, números y guiones)
 PATRON_NUMERO_OC = re.compile(r"^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$")
 
@@ -106,7 +108,6 @@ class EscaneoRequest(BaseModel):
     numero_oc: str = Field(..., min_length=3, max_length=30)
     punto_escaneo: str = Field("CEDI", min_length=2, max_length=50)
     observaciones: str | None = Field(None, max_length=MAX_OBSERVACIONES)
-    usuario: str | None = Field(None, max_length=100)
 
     # Misma regla de formato que al crear la OC.
     _validar_numero = field_validator("numero_oc")(validar_numero_oc)
@@ -150,16 +151,19 @@ class OrdenCompraCreate(BaseModel):
     @classmethod
     def validar_fecha_no_futura(cls, valor: date | None) -> date | None:
         """Una OC no puede registrarse con una fecha posterior a hoy."""
-        if valor is not None and valor > date.today():
+        if valor is not None and valor > hoy():
             raise ValueError("la fecha de la OC no puede ser posterior a hoy")
         return valor
 
 
 class EstadoUpdate(BaseModel):
-    """Datos opcionales al avanzar manualmente el estado de una OC."""
+    """Datos opcionales al avanzar manualmente el estado de una OC.
+
+    El autor del avance no se recibe aquí: se toma de la sesión, para que el
+    historial no se pueda falsificar desde el navegador.
+    """
 
     observaciones: str | None = Field(None, max_length=MAX_OBSERVACIONES)
-    usuario: str = Field("admin", min_length=1, max_length=100)
 
 
 class HistorialOut(BaseModel):
@@ -202,6 +206,10 @@ class OrdenCompraOut(BaseModel):
     proveedor: ProveedorOut
     agrupacion: AgrupacionBrief | None = None
     historial: list[HistorialOut] = []
+    # Calculados en el backend (app/services/semaforo.py).
+    urgencia: str = "calma"  # entregada | vencida | urgente | proxima | calma
+    dias_restantes: int | None = None  # negativo si la fecha estimada ya pasó
+    progreso: int = 0  # porcentaje de avance en el flujo de hitos
 
     model_config = {"from_attributes": True}
 
@@ -227,6 +235,10 @@ class OrdenResumenOut(BaseModel):
     tienda_ciudad: str | None = None
     proveedor_pais: str | None = None
     ultima_observacion: str | None = None
+    # Calculados en el backend (app/services/semaforo.py).
+    urgencia: str = "calma"  # entregada | vencida | urgente | proxima | calma
+    dias_restantes: int | None = None  # negativo si la fecha estimada ya pasó
+    progreso: int = 0  # porcentaje de avance en el flujo de hitos
 
     model_config = {"from_attributes": True}
 
@@ -251,5 +263,9 @@ class TrackingTimelineOut(BaseModel):
     fecha_creacion: date
     dias_transito_estimado: int | None = None
     fecha_entrega_estimada: date | None = None
+    # Calculados en el backend (app/services/semaforo.py).
+    urgencia: str = "calma"  # entregada | vencida | urgente | proxima | calma
+    dias_restantes: int | None = None  # negativo si la fecha estimada ya pasó
+    progreso: int = 0  # porcentaje de avance en el flujo de hitos
     hitos: list[dict]
     historial: list[HistorialOut]

@@ -1,40 +1,13 @@
 """Pruebas del servicio web de registro e inicio de sesión (AA5-EV01)."""
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
-from app import database, rate_limit
-from app.database import Base, get_db
-from app.main import app
 
 
 @pytest.fixture()
-def cliente(monkeypatch):
-    """Cliente de pruebas con base SQLite en memoria (no toca PostgreSQL)."""
-    engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
-    sesion = sessionmaker(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    monkeypatch.setattr(database, "engine", engine)
-    monkeypatch.setattr(database, "SessionLocal", sesion)
-    rate_limit.resetear_todo()
-
-    def override_get_db():
-        db = sesion()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as c:
+def cliente(cliente_app):
+    """Cliente sin sesión sobre la base de pruebas (el servicio de acceso es público)."""
+    with cliente_app(iniciar_sesion=False, catalogo_de_prueba=False) as c:
         yield c
-    app.dependency_overrides.clear()
-    Base.metadata.drop_all(bind=engine)
 
 
 CREDENCIALES = {"username": "andres", "password": "Clave12345"}

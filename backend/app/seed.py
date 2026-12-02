@@ -8,7 +8,7 @@ from app.config import ESTADOS_LOGISTICOS, settings
 from app.models.estado_logistico import EstadoLogistico
 from app.models.proveedor import Proveedor
 from app.models.tienda import Tienda
-from app.models.usuario import Usuario
+from app.models.usuario import ROL_ADMINISTRADOR, ROL_USUARIO, Usuario
 from app.security import hash_password
 
 logger = logging.getLogger("tracking_sena")
@@ -21,9 +21,10 @@ def seed_estados_logisticos(db: Session) -> None:
     orden_compra.estado_actual y historial_tracking.estado tienen FK hacia
     esta tabla.
     """
-    existentes = {e.codigo for e in db.query(EstadoLogistico).all()}
+    existentes = {e.codigo: e for e in db.query(EstadoLogistico).all()}
     for estado in ESTADOS_LOGISTICOS:
-        if estado["codigo"] not in existentes:
+        registro = existentes.get(estado["codigo"])
+        if registro is None:
             db.add(
                 EstadoLogistico(
                     codigo=estado["codigo"],
@@ -32,6 +33,10 @@ def seed_estados_logisticos(db: Session) -> None:
                     descripcion=estado.get("descripcion"),
                 )
             )
+        else:
+            # Si el nombre o la descripción cambiaron en config.py, se actualizan.
+            registro.nombre = estado["nombre"]
+            registro.descripcion = estado.get("descripcion")
     db.commit()
 
 
@@ -95,6 +100,7 @@ def seed_admin_user(db: Session) -> None:
             username=settings.admin_username,
             nombre_completo=settings.admin_nombre,
             password_hash=hash_password(settings.admin_password),
+            rol=ROL_ADMINISTRADOR,
         )
     )
     db.commit()
@@ -103,3 +109,39 @@ def seed_admin_user(db: Session) -> None:
         "Cambia la contraseña por defecto antes de exponer la app.",
         settings.admin_username,
     )
+
+
+# Cuentas de demostración: (usuario, nombre, rol, variable con su contraseña).
+CUENTAS_DEMO = [
+    ("coordinador", "Coordinador Logístico", ROL_ADMINISTRADOR, "coordinador_password"),
+    ("consulta", "Consulta Tiendas", ROL_USUARIO, "consulta_password"),
+    ("gerencia", "Gerencia General", ROL_USUARIO, "gerencia_password"),
+]
+
+
+def seed_cuentas_demo(db: Session) -> None:
+    """Crea las cuentas de demostración que falten, con su rol.
+
+    La contraseña de cada cuenta sale de una variable de entorno
+    (``COORDINADOR_PASSWORD``, ``CONSULTA_PASSWORD``, ``GERENCIA_PASSWORD``);
+    si no está definida, la cuenta no se crea. Una cuenta que ya existe no se
+    modifica, para no revertir un cambio de contraseña hecho desde la app.
+    """
+    for username, nombre, rol, variable in CUENTAS_DEMO:
+        password = getattr(settings, variable)
+        if not password:
+            logger.info("Cuenta %s no creada: falta %s.", username, variable.upper())
+            continue
+        if db.query(Usuario).filter_by(username=username).first():
+            continue
+        db.add(
+            Usuario(
+                username=username,
+                nombre_completo=nombre,
+                password_hash=hash_password(password),
+                rol=rol,
+            )
+        )
+        logger.info("Cuenta de demostración creada: %s (%s).", username, rol)
+    db.commit()
+

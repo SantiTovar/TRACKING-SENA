@@ -5,13 +5,14 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.models.usuario import Usuario
 from app.schemas.dashboard import (
     AgrupacionCreate,
     AgrupacionOut,
     CargaMasivaResultado,
     DashboardResumenOut,
 )
-from app.security import get_current_user
+from app.security import get_current_user, require_admin
 from app.services.agrupacion_service import AgrupacionService
 from app.services.dashboard_service import DashboardService
 from app.services.excel_import_service import ExcelImportService, generar_plantilla_excel
@@ -35,7 +36,12 @@ def listar_agrupaciones(db: Session = Depends(get_db)):
     return AgrupacionService(db).listar()
 
 
-@router.post("/agrupaciones", response_model=AgrupacionOut, status_code=201)
+@router.post(
+    "/agrupaciones",
+    response_model=AgrupacionOut,
+    status_code=201,
+    dependencies=[Depends(require_admin)],
+)
 def crear_agrupacion(datos: AgrupacionCreate, db: Session = Depends(get_db)):
     """Crea una agrupación para asociar varias OC."""
     return AgrupacionService(db).crear(datos)
@@ -53,6 +59,15 @@ def descargar_plantilla():
 
 
 @router.post("/carga-excel", response_model=CargaMasivaResultado)
-async def cargar_excel(archivo: UploadFile, db: Session = Depends(get_db)):
-    """Importa órdenes de compra desde un archivo Excel."""
-    return ExcelImportService(db).importar(archivo)
+def cargar_excel(
+    archivo: UploadFile,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(require_admin),
+):
+    """Importa órdenes de compra desde un archivo Excel (solo administrador).
+
+    Es una función normal (no ``async``) porque leer el Excel y guardar en la
+    base bloquean: así FastAPI la ejecuta en otro hilo y el servidor sigue
+    atendiendo las demás peticiones.
+    """
+    return ExcelImportService(db).importar(archivo, usuario=usuario.username)

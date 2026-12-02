@@ -21,7 +21,7 @@ def _add_column_if_missing(table: str, column: str, ddl: str) -> list[str]:
 
 
 def run_migrations() -> None:
-    """Agrega a orden_compra las columnas nuevas que falten en bases ya existentes."""
+    """Agrega las columnas nuevas que falten en bases ya existentes (orden_compra y usuario)."""
     alteraciones = []
     alteraciones += _add_column_if_missing(
         "orden_compra",
@@ -52,6 +52,12 @@ def run_migrations() -> None:
         "orden_compra",
         "valor_declarado",
         "ALTER TABLE orden_compra ADD COLUMN valor_declarado NUMERIC(14,2)",
+    )
+
+    alteraciones += _add_column_if_missing(
+        "usuario",
+        "rol",
+        "ALTER TABLE usuario ADD COLUMN rol VARCHAR(20) NOT NULL DEFAULT 'administrador'",
     )
 
     if not alteraciones:

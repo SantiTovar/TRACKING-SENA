@@ -5,11 +5,13 @@ código HTTP y el mensaje en español que recibe el usuario. Cubre fechas,
 números, textos, caracteres especiales y longitudes.
 """
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 
-HOY = date.today()
+from app.config import hoy
+
+HOY = hoy()
 
 
 def _payload(**cambios) -> dict:

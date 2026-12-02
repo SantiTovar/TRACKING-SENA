@@ -14,7 +14,7 @@ from app.schemas.tracking import (
     TiendaOut,
     TiendaUpdate,
 )
-from app.security import get_current_user
+from app.security import get_current_user, require_admin
 from app.services.catalogo_service import CatalogoService
 
 router = APIRouter(
@@ -22,6 +22,9 @@ router = APIRouter(
     tags=["Catálogos"],
     dependencies=[Depends(get_current_user)],
 )
+
+# Las rutas que crean, modifican o eliminan exigen además rol administrador.
+SOLO_ADMIN = [Depends(require_admin)]
 
 
 @router.get("/tiendas", response_model=list[TiendaOut])
@@ -33,7 +36,7 @@ def listar_tiendas(
     return CatalogoService(db).listar_tiendas(q)
 
 
-@router.post("/tiendas", response_model=TiendaOut, status_code=201)
+@router.post("/tiendas", response_model=TiendaOut, status_code=201, dependencies=SOLO_ADMIN)
 def crear_tienda(datos: TiendaCreate, db: Session = Depends(get_db)):
     """Registra una nueva tienda destino."""
     return CatalogoService(db).crear_tienda(datos)
@@ -45,13 +48,13 @@ def obtener_tienda(tienda_id: int, db: Session = Depends(get_db)):
     return CatalogoService(db).obtener_tienda(tienda_id)
 
 
-@router.put("/tiendas/{tienda_id}", response_model=TiendaOut)
+@router.put("/tiendas/{tienda_id}", response_model=TiendaOut, dependencies=SOLO_ADMIN)
 def actualizar_tienda(tienda_id: int, datos: TiendaUpdate, db: Session = Depends(get_db)):
     """Actualiza nombre, ciudad o dirección de una tienda."""
     return CatalogoService(db).actualizar_tienda(tienda_id, datos)
 
 
-@router.delete("/tiendas/{tienda_id}", status_code=204)
+@router.delete("/tiendas/{tienda_id}", status_code=204, dependencies=SOLO_ADMIN)
 def eliminar_tienda(tienda_id: int, db: Session = Depends(get_db)):
     """Elimina lógicamente una tienda (deja de aparecer en el listado)."""
     CatalogoService(db).eliminar_tienda(tienda_id)
@@ -66,7 +69,7 @@ def listar_proveedores(
     return CatalogoService(db).listar_proveedores(q)
 
 
-@router.post("/proveedores", response_model=ProveedorOut, status_code=201)
+@router.post("/proveedores", response_model=ProveedorOut, status_code=201, dependencies=SOLO_ADMIN)
 def crear_proveedor(datos: ProveedorCreate, db: Session = Depends(get_db)):
     """Registra un nuevo proveedor."""
     return CatalogoService(db).crear_proveedor(datos)
@@ -78,13 +81,13 @@ def obtener_proveedor(proveedor_id: int, db: Session = Depends(get_db)):
     return CatalogoService(db).obtener_proveedor(proveedor_id)
 
 
-@router.put("/proveedores/{proveedor_id}", response_model=ProveedorOut)
+@router.put("/proveedores/{proveedor_id}", response_model=ProveedorOut, dependencies=SOLO_ADMIN)
 def actualizar_proveedor(proveedor_id: int, datos: ProveedorUpdate, db: Session = Depends(get_db)):
     """Actualiza nombre o país de un proveedor."""
     return CatalogoService(db).actualizar_proveedor(proveedor_id, datos)
 
 
-@router.delete("/proveedores/{proveedor_id}", status_code=204)
+@router.delete("/proveedores/{proveedor_id}", status_code=204, dependencies=SOLO_ADMIN)
 def eliminar_proveedor(proveedor_id: int, db: Session = Depends(get_db)):
     """Elimina lógicamente un proveedor (deja de aparecer en el listado)."""
     CatalogoService(db).eliminar_proveedor(proveedor_id)
@@ -96,7 +99,7 @@ def listar_config_transito(db: Session = Depends(get_db)):
     return CatalogoService(db).listar_config_transito()
 
 
-@router.patch("/config-transito", response_model=list[ConfigTransitoOut])
+@router.patch("/config-transito", response_model=list[ConfigTransitoOut], dependencies=SOLO_ADMIN)
 def actualizar_config_transito(
     items: list[ConfigTransitoUpdate],
     db: Session = Depends(get_db),

@@ -1,8 +1,10 @@
 """Controlador REST del módulo de Órdenes de Compra (OC).
 
 Expone los endpoints ``/api/ordenes``. Cada ruta valida la entrada con los
-esquemas Pydantic, exige sesión cuando corresponde (``get_current_user``) y
-delega la lógica de negocio en ``TrackingService``.
+esquemas Pydantic, exige sesión para consultar (``get_current_user``) y rol
+administrador para modificar (``require_admin``), y delega la lógica de negocio
+en ``TrackingService``. El autor que queda en el historial es siempre el usuario
+de la sesión, nunca un valor enviado por el cliente.
 
 Métodos HTTP usados:
     * GET    -> consultar (listar, detalle, línea de tiempo).
@@ -26,7 +28,7 @@ from app.schemas.tracking import (
     OrdenResumenOut,
     TrackingTimelineOut,
 )
-from app.security import get_current_user
+from app.security import get_current_user, require_admin
 from app.services.tracking_service import TrackingService
 
 router = APIRouter(prefix="/api/ordenes", tags=["Órdenes de Compra"])
@@ -34,7 +36,7 @@ router = APIRouter(prefix="/api/ordenes", tags=["Órdenes de Compra"])
 
 @router.get("/estados", response_model=list[EstadoLogisticoOut])
 def listar_estados():
-    """Devuelve el catálogo de los 6 hitos logísticos en orden secuencial."""
+    """Devuelve el catálogo de los hitos logísticos en orden secuencial."""
     return [
         EstadoLogisticoOut(
             codigo=e["codigo"],
@@ -59,26 +61,25 @@ def listar_ordenes(
 def crear_orden(
     datos: OrdenCompraCreate,
     db: Session = Depends(get_db),
-    _usuario: Usuario = Depends(get_current_user),
+    usuario: Usuario = Depends(require_admin),
 ):
-    """Registra una nueva OC y responde 201 con su detalle."""
-    return TrackingService(db).crear_orden(datos)
+    """Registra una nueva OC y responde 201 con su detalle (solo administrador)."""
+    return TrackingService(db).crear_orden(datos, usuario=usuario.username)
 
 
 @router.post("/escaneo", response_model=EscaneoResponse)
 def registrar_escaneo(
     body: EscaneoRequest,
     db: Session = Depends(get_db),
-    _usuario: Usuario = Depends(get_current_user),
+    usuario: Usuario = Depends(require_admin),
 ):
-    """Avanza la OC al leer su código de barras en un punto logístico."""
+    """Avanza la OC al leer su código de barras en un punto logístico (solo administrador)."""
     return TrackingService(db).registrar_escaneo(
         body.numero_oc,
         punto_escaneo=body.punto_escaneo,
         observaciones=body.observaciones,
-        usuario=body.usuario,
+        usuario=usuario.username,
     )
-
 
 
 @router.get("/{orden_id}", response_model=OrdenCompraOut)
@@ -116,11 +117,11 @@ def avanzar_estado(
     orden_id: int,
     body: EstadoUpdate,
     db: Session = Depends(get_db),
-    _usuario: Usuario = Depends(get_current_user),
+    usuario: Usuario = Depends(require_admin),
 ):
-    """Avanza manualmente la OC al siguiente hito desde el panel."""
+    """Avanza manualmente la OC al siguiente hito desde el panel (solo administrador)."""
     return TrackingService(db).avanzar_estado(
         orden_id,
         observaciones=body.observaciones,
-        usuario=body.usuario,
+        usuario=usuario.username,
     )

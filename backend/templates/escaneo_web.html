@@ -46,6 +46,7 @@
       </div>
     {% endif %}
 
+    {% if not solo_consulta %}
     <form method="post" action="/web/escaneo">
       <label for="numero_oc">Número de OC</label>
       <input type="text" id="numero_oc" name="numero_oc" placeholder="4500081234" required
@@ -63,6 +64,7 @@
 
       <button type="submit">Registrar escaneo</button>
     </form>
+    {% endif %}
   </div>
 </body>
 </html>

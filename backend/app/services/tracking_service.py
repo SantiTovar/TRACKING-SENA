@@ -12,12 +12,11 @@ delegan aquí; así la lógica queda en un solo lugar y se puede probar sin
 levantar el servidor (ver ``tests/test_tracking.py``).
 """
 
-from datetime import date
-
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session, joinedload
 
-from app.config import ESTADOS_LOGISTICOS
+from app.config import ESTADOS_LOGISTICOS, hoy
+from app.config import nombre_estado as _nombre_estado
 from app.models.historial_tracking import HistorialTracking
 from app.models.orden_compra import OrdenCompra
 from app.models.proveedor import Proveedor
@@ -29,6 +28,7 @@ from app.schemas.tracking import (
     OrdenResumenOut,
     TrackingTimelineOut,
 )
+from app.services.semaforo import calcular_urgencia, dias_restantes, porcentaje_avance
 from app.services.transito_service import calcular_transito
 
 # Estado con el que nace toda OC (primer hito de ESTADOS_LOGISTICOS).
@@ -45,15 +45,6 @@ def _normalizar_numero_oc(numero_oc: str) -> str:
     se traten como la misma orden.
     """
     return numero_oc.upper().strip()
-
-
-def _nombre_estado(codigo: str) -> str:
-    """Devuelve el nombre legible de un estado a partir de su código."""
-    for estado in ESTADOS_LOGISTICOS:
-        if estado["codigo"] == codigo:
-            return estado["nombre"]
-    # Si el código no existe en el catálogo se muestra tal cual.
-    return codigo
 
 
 def _indice_estado(codigo: str) -> int:
@@ -119,6 +110,15 @@ def _ultima_observacion(orden: OrdenCompra) -> str | None:
     return max(notas, key=lambda h: (h.fecha_registro, h.id)).observaciones.strip()
 
 
+def _indicadores(estado_actual: str, fecha_entrega) -> dict:
+    """Urgencia, días restantes y avance de una OC, calculados en el backend."""
+    return {
+        "urgencia": calcular_urgencia(estado_actual, fecha_entrega),
+        "dias_restantes": dias_restantes(fecha_entrega),
+        "progreso": porcentaje_avance(estado_actual),
+    }
+
+
 def _valor_a_float(valor) -> float | None:
     """Convierte el valor declarado (Decimal en BD) a float para el JSON."""
     return float(valor) if valor else None
@@ -141,6 +141,7 @@ def _orden_a_out(orden: OrdenCompra) -> OrdenCompraOut:
         proveedor=orden.proveedor,
         agrupacion=orden.agrupacion,
         historial=[_historial_a_out(h) for h in orden.historial],
+        **_indicadores(orden.estado_actual, orden.fecha_entrega_estimada),
     )
 
 
@@ -225,11 +226,12 @@ class TrackingService:
                 tienda_ciudad=o.tienda.ciudad,
                 proveedor_pais=o.proveedor.pais,
                 ultima_observacion=_ultima_observacion(o),
+                **_indicadores(o.estado_actual, o.fecha_entrega_estimada),
             )
             for o in ordenes
         ]
 
-    def crear_orden(self, datos: OrdenCompraCreate) -> OrdenCompraOut:
+    def crear_orden(self, datos: OrdenCompraCreate, usuario: str = "sistema") -> OrdenCompraOut:
         """Registra una nueva OC en el hito CREACION.
 
         Pasos:
@@ -261,8 +263,8 @@ class TrackingService:
         if not proveedor:
             raise HTTPException(status_code=404, detail="Proveedor no encontrado")
 
-        # 3. Si no se envía fecha, la OC se crea con la fecha de hoy.
-        fecha_oc = datos.fecha_creacion or date.today()
+        # 3. Si no se envía fecha, la OC se crea con la fecha de hoy (del negocio).
+        fecha_oc = datos.fecha_creacion or hoy()
         dias_total, fecha_entrega = calcular_transito(self.db, proveedor, fecha_oc)
 
         # 4. Guardar la orden...
@@ -293,7 +295,7 @@ class TrackingService:
                 or f"Orden registrada. Entrega estimada: {fecha_entrega.isoformat()} "
                 f"({dias_total} días)"
             ),
-            usuario="admin",
+            usuario=usuario,
         )
         self.db.add(historial)
         self.db.commit()
@@ -358,7 +360,7 @@ class TrackingService:
             numero_oc: número leído del código de barras.
             punto_escaneo: lugar donde se escaneó (por defecto "CEDI").
             observaciones: nota opcional; si no llega se genera una.
-            usuario: quién escaneó; si no llega se usa "escaneo-<punto>".
+            usuario: quién escaneó (lo pone la ruta a partir de la sesión).
 
         Returns:
             Diccionario con el estado anterior, el nuevo y un mensaje.
@@ -464,7 +466,7 @@ class TrackingService:
     def obtener_timeline(self, numero_oc: str) -> TrackingTimelineOut:
         """Arma la línea de tiempo de la OC para la consulta pública.
 
-        Recorre los 6 hitos y marca cada uno como:
+        Recorre los hitos y marca cada uno como:
             * ``completado``: hitos anteriores al estado actual.
             * ``activo``: el hito en el que está la OC ahora.
             * ``pendiente``: hitos que aún no se alcanzan.
@@ -474,6 +476,8 @@ class TrackingService:
         """
         orden_out = self.obtener_orden_por_numero(numero_oc)
         indice_actual = _indice_estado(orden_out.estado_actual)
+        # En el último hito la OC ya está entregada: nada queda en curso.
+        orden_cerrada = indice_actual == len(ESTADOS_LOGISTICOS) - 1
 
         # Fecha del primer registro de cada estado en el historial.
         fechas_por_estado: dict = {}
@@ -482,7 +486,7 @@ class TrackingService:
 
         hitos = []
         for idx, estado in enumerate(ESTADOS_LOGISTICOS):
-            if idx < indice_actual:
+            if idx < indice_actual or orden_cerrada:
                 estado_hito = "completado"
             elif idx == indice_actual:
                 estado_hito = "activo"
@@ -510,6 +514,10 @@ class TrackingService:
             fecha_creacion=orden_out.fecha_creacion,
             dias_transito_estimado=orden_out.dias_transito_estimado,
             fecha_entrega_estimada=orden_out.fecha_entrega_estimada,
+            urgencia=orden_out.urgencia,
+            dias_restantes=orden_out.dias_restantes,
+            progreso=orden_out.progreso,
             hitos=hitos,
-            historial=orden_out.historial,
+            # Consulta pública: no se expone qué cuenta interna registró cada hito.
+            historial=[h.model_copy(update={"usuario": None}) for h in orden_out.historial],
         )

@@ -1,12 +1,11 @@
 """Pruebas unitarias del flujo de estados logísticos."""
 
-from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app import database
-from app.config import settings
+from app.config import hoy, settings
 from app.models.orden_compra import OrdenCompra
 
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -16,7 +15,7 @@ XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 def _crear_oc(client: TestClient, numero: str = "OC-TEST-001") -> dict:
     payload = {
         "numero_oc": numero,
-        "fecha_creacion": str(date.today()),
+        "fecha_creacion": str(hoy()),
         "tienda_id": 1,
         "proveedor_id": 1,
         "observaciones": "OC de prueba",
@@ -70,7 +69,7 @@ class TestTransicionEstados:
         for estado in estados_esperados:
             response = client.patch(
                 f"/api/ordenes/{orden_id}/avanzar",
-                json={"observaciones": f"Llegó a {estado}", "usuario": "tester"},
+                json={"observaciones": f"Llegó a {estado}"},
             )
             assert response.status_code == 200, response.text
             data = response.json()
@@ -319,7 +318,7 @@ class TestIntegridadReferencialEstados:
             db.add(
                 OrdenCompra(
                     numero_oc="OC-FK-TEST",
-                    fecha_creacion=date.today(),
+                    fecha_creacion=hoy(),
                     tienda_id=1,
                     proveedor_id=1,
                     estado_actual="CODIGO_QUE_NO_EXISTE",

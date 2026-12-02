@@ -22,18 +22,22 @@ DIAS_EXTRA_INTERNACIONAL = 7
 
 
 def seed_config_transito(db: Session) -> None:
-    """Inserta configuración por defecto si no existe."""
-    if db.query(ConfigTransito).count() > 0:
-        return
+    """Crea la configuración por defecto de los hitos que todavía no la tienen.
 
-    for estado in ESTADOS_LOGISTICOS:
+    No toca los días que el administrador ya ajustó; solo completa los hitos
+    que se agreguen al catálogo después de creada la base.
+    """
+    existentes = {c.estado_codigo for c in db.query(ConfigTransito).all()}
+    faltantes = [e for e in ESTADOS_LOGISTICOS if e["codigo"] not in existentes]
+    for estado in faltantes:
         db.add(
             ConfigTransito(
                 estado_codigo=estado["codigo"],
                 dias_estimados=DEFAULT_DIAS.get(estado["codigo"], 1),
             )
         )
-    db.commit()
+    if faltantes:
+        db.commit()
 
 
 def obtener_dias_por_estado(db: Session) -> dict[str, int]:

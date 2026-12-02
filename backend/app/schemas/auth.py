@@ -16,6 +16,7 @@ class UsuarioOut(BaseModel):
     id: int
     username: str
     nombre_completo: str
+    rol: str
 
     model_config = {"from_attributes": True}
 

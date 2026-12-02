@@ -1,6 +1,8 @@
 """Configuración central de la aplicación."""
 
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,6 +18,11 @@ class Settings(BaseSettings):
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     debug: bool = False
+    # Base exclusiva para pytest. Nunca debe ser la misma que database_url.
+    test_database_url: str | None = None
+    # Zona horaria del negocio: define qué día es "hoy" para las fechas de las OC
+    # y la urgencia. Hace falta porque el servidor en la nube corre en UTC.
+    app_timezone: str = "America/Bogota"
 
     # Autenticación
     secret_key: str = "inseguro-cambiar-en-.env-CHANGE-ME"
@@ -26,6 +33,15 @@ class Settings(BaseSettings):
     admin_username: str = "admin"
     admin_password: str = "cambiar123"
     admin_nombre: str = "Administrador"
+
+    # Cuentas de demostración (ver seed.seed_cuentas_demo). La contraseña de cada
+    # una se define como variable de entorno; si falta, la cuenta no se crea.
+    coordinador_password: str | None = None
+    consulta_password: str | None = None
+    gerencia_password: str | None = None
+
+    # Carga las 20 OC de demostración al iniciar (ver app/datos_demo.py).
+    cargar_datos_demo: bool = True
 
     model_config = SettingsConfigDict(
         env_file=str(BASE_DIR / ".env"),
@@ -82,3 +98,19 @@ ESTADOS_LOGISTICOS: list[dict] = [
 ]
 
 CODIGOS_ESTADO = [e["codigo"] for e in ESTADOS_LOGISTICOS]
+
+# Último hito (TRANSPORTE_FINAL): una OC en este estado se considera entregada.
+ESTADO_FINAL = CODIGOS_ESTADO[-1]
+
+_NOMBRES_ESTADO = {e["codigo"]: e["nombre"] for e in ESTADOS_LOGISTICOS}
+
+
+def nombre_estado(codigo: str) -> str:
+    """Devuelve el nombre legible de un estado, o el código si no existe."""
+    return _NOMBRES_ESTADO.get(codigo, codigo)
+
+
+def hoy() -> date:
+    """Fecha actual en la zona horaria del negocio, no en la del servidor."""
+    return datetime.now(ZoneInfo(settings.app_timezone)).date()
+

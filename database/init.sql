@@ -124,6 +124,9 @@ CREATE TABLE IF NOT EXISTS usuario (
     nombre_completo VARCHAR(150) NOT NULL,
     password_hash   VARCHAR(100) NOT NULL,
     activo          BOOLEAN      NOT NULL DEFAULT TRUE,
+    -- administrador: opera todo. usuario: solo consulta.
+    rol             VARCHAR(20)  NOT NULL DEFAULT 'administrador'
+        CONSTRAINT ck_usuario_rol CHECK (rol IN ('administrador', 'usuario')),
     created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 

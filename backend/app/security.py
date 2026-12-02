@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.models.usuario import Usuario
+from app.models.usuario import ROL_ADMINISTRADOR, Usuario
 
 COOKIE_NAME = "access_token"
 JWT_ALGORITHM = "HS256"
@@ -60,3 +60,19 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> Usuario
             detail="Sesión inválida. Inicia sesión de nuevo.",
         )
     return usuario
+
+
+def require_admin(usuario: Usuario = Depends(get_current_user)) -> Usuario:
+    """Dependencia FastAPI: exige sesión y rol administrador.
+
+    Se usa en toda ruta que crea, modifica o elimina datos. Un usuario con rol
+    "usuario" puede consultar, pero aquí recibe 403 (prohibido): está
+    autenticado, solo que su rol no le permite la acción.
+    """
+    if usuario.rol != ROL_ADMINISTRADOR:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Tu rol solo permite consultar. Pide a un administrador que haga este cambio.",
+        )
+    return usuario
+
